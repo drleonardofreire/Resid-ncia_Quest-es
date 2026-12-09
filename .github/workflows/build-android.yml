@@ -124,26 +124,38 @@ jobs:
           print("Verificando APK:", apk_path)
 
           with zipfile.ZipFile(apk_path) as zf:
-              private_entries = [n for n in zf.namelist() if "private." in n]
-              assert private_entries, f"Arquivo private.* nao encontrado em {zf.namelist()[:30]}"
-              print("Encontrado pacote interno:", private_entries[0])
-              raw_tar = zf.read(private_entries[0])
+              apk_files = zf.namelist()
+              private_entries = [n for n in apk_files if "private." in n]
+              bundle_entries = [n for n in apk_files if n.endswith("libpybundle.so")]
+              assert private_entries, f"Arquivo private.* nao encontrado em {apk_files[:30]}"
+              assert bundle_entries, f"libpybundle.so nao encontrado em {apk_files[:30]}"
+              print("Pacote de codigo:", private_entries[0])
+              print("Pacote Python (site-packages):", bundle_entries[0])
+              raw_private = zf.read(private_entries[0])
+              raw_bundle = zf.read(bundle_entries[0])
 
-          with tarfile.open(fileobj=io.BytesIO(raw_tar), mode="r:*") as tf:
-              names = tf.getnames()
+          with tarfile.open(fileobj=io.BytesIO(raw_private), mode="r:*") as tf:
+              private_names = tf.getnames()
+
+          with tarfile.open(fileobj=io.BytesIO(raw_bundle), mode="r:*") as tf:
+              bundle_names = tf.getnames()
+
+          todos_nomes = private_names + bundle_names
 
           obrigatorios = [
+              "main",
+              "layout.kv",
+              "database",
+              "desempenho",
               "filetype",
               "kivymd",
               "materialyoucolor/dynamiccolor/color_spec",
               "asynckivy",
               "asyncgui",
               "PIL",
-              "layout.kv",
-              "database",
           ]
           for item in obrigatorios:
-              achou = any(item in n for n in names)
+              achou = any(item in n for n in todos_nomes)
               print(f"  Check {item}: {'OK' if achou else 'FALHOU'}")
               assert achou, f"Pacote/arquivo ausente no APK: {item}"
           print("TODOS OS PACOTES OBRIGATORIOS CONFIRMADOS NO APK!")
