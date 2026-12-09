@@ -1,5 +1,43 @@
+import ast
 import os
 import traceback
+
+# Compatibilidade com Python 3.14+ no Android (onde ast.Str/Num/Bytes foram removidos
+# e ainda são consultados pelo parser de f-strings de versões do Kivy no python-for-android)
+if not hasattr(ast, "Str"):
+    class _AstCompatMeta(type):
+        def __instancecheck__(cls, inst):
+            if not isinstance(inst, ast.Constant):
+                return False
+            return isinstance(inst.value, cls._tipos) and not isinstance(
+                inst.value, cls._excluir
+            )
+
+    class _AstStr(ast.Constant, metaclass=_AstCompatMeta):
+        _tipos = (str,)
+        _excluir = ()
+
+    class _AstBytes(ast.Constant, metaclass=_AstCompatMeta):
+        _tipos = (bytes,)
+        _excluir = ()
+
+    class _AstNum(ast.Constant, metaclass=_AstCompatMeta):
+        _tipos = (int, float, complex)
+        _excluir = (bool,)
+
+    class _AstNameConstant(ast.Constant, metaclass=_AstCompatMeta):
+        _tipos = (bool, type(None))
+        _excluir = ()
+
+    class _AstEllipsis(ast.Constant, metaclass=_AstCompatMeta):
+        _tipos = (type(...),)
+        _excluir = ()
+
+    ast.Str = _AstStr
+    ast.Bytes = _AstBytes
+    ast.Num = _AstNum
+    ast.NameConstant = _AstNameConstant
+    ast.Ellipsis = _AstEllipsis
 
 from kivy.utils import platform
 
