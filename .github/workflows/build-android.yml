@@ -50,14 +50,27 @@ jobs:
       - name: Preparar Android SDK (build-tools estável 34.0.0 e API 33)
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          REAL_SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
           sudo chown -R "$USER:$USER" "$SDK_DIR"
           set +o pipefail
-          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null || true
+          yes | "$REAL_SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null || true
           set -o pipefail
-          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
-          echo "Verificando aidl:"
-          ls -la "$SDK_DIR/build-tools/34.0.0/aidl"
+          "$REAL_SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
+
+          # Cria wrapper em tools/bin/sdkmanager (caminho esperado pelo Buildozer) filtrando pacotes -rc
+          mkdir -p "$SDK_DIR/tools/bin"
+          cat << EOF > "$SDK_DIR/tools/bin/sdkmanager"
+          #!/usr/bin/env bash
+          if [[ " \$* " == *" --list"* ]]; then
+            "$REAL_SDKMANAGER" "\$@" | grep -v -i -E 'build-tools;[^ ]*(rc|alpha|beta)'
+          else
+            "$REAL_SDKMANAGER" "\$@"
+          fi
+          EOF
+          chmod +x "$SDK_DIR/tools/bin/sdkmanager"
+
+          echo "Verificando aidl e sdkmanager:"
+          ls -la "$SDK_DIR/build-tools/34.0.0/aidl" "$SDK_DIR/tools/bin/sdkmanager"
           python -c "
           p = open('buildozer.spec', encoding='utf-8').read()
           ins = '[app]\nandroid.sdk_path = $SDK_DIR\nandroid.skip_update = True\n'
