@@ -2,8 +2,18 @@ import ast
 import os
 import traceback
 
-# Compatibilidade com Python 3.14+ no Android (onde ast.Str/Num/Bytes foram removidos
-# e ainda são consultados pelo parser de f-strings de versões do Kivy no python-for-android)
+# Compatibilidade com Python 3.14+ no Android (onde ast.Str/Num/Bytes e ast.Constant.s/.n
+# foram removidos e ainda são consultados pelo parser de f-strings do Kivy no python-for-android)
+if not hasattr(ast.Constant, "s"):
+    ast.Constant.s = property(
+        lambda self: self.value,
+        lambda self, v: setattr(self, "value", v),
+    )
+if not hasattr(ast.Constant, "n"):
+    ast.Constant.n = property(
+        lambda self: self.value,
+        lambda self, v: setattr(self, "value", v),
+    )
 if not hasattr(ast, "Str"):
     class _AstCompatMeta(type):
         def __instancecheck__(cls, inst):
