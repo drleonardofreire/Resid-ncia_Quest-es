@@ -60,16 +60,42 @@ if not IS_MOBILE:
 
 
 def _exibir_erro_mobile(erro_txt):
-    """Exibe qualquer erro inesperado na tela do celular em vez de fechar silenciosamente."""
+    """Exibe qualquer erro inesperado em tela limpa e opaca no celular, sem widgets antigos ativos."""
     from kivy.app import App as _FallbackKivyApp
+    from kivy.core.window import Window as _FallbackWindow
+    from kivy.graphics import Color as _Color, Rectangle as _Rectangle
     from kivy.uix.label import Label as _FallbackLabel
     from kivy.uix.scrollview import ScrollView as _FallbackScroll
+
+    try:
+        from kivymd.uix.behaviors.hover_behavior import HoverBehavior as _HB
+
+        def on_mouse_update(self, *args):
+            return
+
+        _HB.on_mouse_update = on_mouse_update
+    except Exception:
+        pass
+
+    try:
+        for child in list(_FallbackWindow.children):
+            _FallbackWindow.remove_widget(child)
+    except Exception:
+        pass
 
     class _TelaErroApp(_FallbackKivyApp):
         def build(self):
             sv = _FallbackScroll()
+            with sv.canvas.before:
+                _Color(0.07, 0.09, 0.13, 1)
+                rect = _Rectangle(pos=sv.pos, size=sv.size)
+            sv.bind(
+                pos=lambda inst, val: setattr(rect, "pos", val),
+                size=lambda inst, val: setattr(rect, "size", val),
+            )
             lbl = _FallbackLabel(
-                text=f"Erro ao iniciar app:\n\n{erro_txt}",
+                text="Erro ao iniciar app:\n\n" + str(erro_txt),
+                color=(1, 1, 1, 1),
                 size_hint_y=None,
                 padding=(24, 24),
                 halign="left",
@@ -97,15 +123,116 @@ if not IS_MOBILE:
 try:
     from kivy.core.window import Window
     from kivy.lang import Builder
+    from kivy.lang.parser import ParserRuleProperty
     from kivy.properties import NumericProperty, StringProperty
     from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
     # Importação do ScrollView (usado na TelaPrincipal do arquivo layout.kv para rolar os cards)
     from kivy.uix.scrollview import ScrollView
 
     from kivymd.app import MDApp
+    from kivymd.uix.behaviors.hover_behavior import HoverBehavior
     from kivymd.uix.card import MDCard
     from desempenho import ARQUIVO_DESEMPENHO, GerenciadorDesempenho
     from questoes import BANCOS_QUESTOES         # Mapa com os bancos de questões de cada disciplina
+
+    # Substitui o extrator de nomes de AST do Kivy por implementação 100% compatível com Python 3.13/3.14+
+    def _get_names_py314(cls, node):
+        if node is None:
+            return
+        if isinstance(node, ast.Name):
+            yield node.id
+        elif isinstance(node, ast.FormattedValue):
+            yield from cls.get_names_from_expression(node.value)
+        elif isinstance(node, (ast.JoinedStr, ast.BoolOp)):
+            for n in node.values:
+                yield from cls.get_names_from_expression(n)
+        elif isinstance(node, ast.BinOp):
+            yield from cls.get_names_from_expression(node.right)
+            yield from cls.get_names_from_expression(node.left)
+        elif isinstance(node, ast.IfExp):
+            yield from cls.get_names_from_expression(node.test)
+            yield from cls.get_names_from_expression(node.body)
+            yield from cls.get_names_from_expression(node.orelse)
+        elif isinstance(node, ast.Compare):
+            yield from cls.get_names_from_expression(node.left)
+            for comp in node.comparators:
+                yield from cls.get_names_from_expression(comp)
+        elif isinstance(node, ast.Subscript):
+            yield from cls.get_names_from_expression(node.value)
+            yield from cls.get_names_from_expression(node.slice)
+        elif isinstance(node, ast.Slice):
+            yield from cls.get_names_from_expression(node.lower)
+            yield from cls.get_names_from_expression(node.upper)
+            yield from cls.get_names_from_expression(node.step)
+        elif isinstance(node, (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp)):
+            for g in node.generators:
+                yield from cls.get_names_from_expression(g.iter)
+        elif isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            for elt in node.elts:
+                yield from cls.get_names_from_expression(elt)
+        elif isinstance(node, ast.Dict):
+            for val in node.values:
+                yield from cls.get_names_from_expression(val)
+        elif isinstance(node, ast.UnaryOp):
+            yield from cls.get_names_from_expression(node.operand)
+        elif isinstance(node, ast.comprehension):
+            yield from cls.get_names_from_expression(node.iter)
+        elif isinstance(node, ast.Attribute):
+            parts = []
+            cur = node
+            while isinstance(cur, ast.Attribute):
+                parts.append(cur.attr)
+                cur = cur.value
+            if isinstance(cur, ast.Name):
+                parts.append(cur.id)
+                yield ".".join(reversed(parts))
+        elif isinstance(node, ast.Call):
+            yield from cls.get_names_from_expression(node.func)
+            for arg in node.args:
+                yield from cls.get_names_from_expression(arg)
+            for kw in node.keywords:
+                yield from cls.get_names_from_expression(kw.value)
+
+    ParserRuleProperty.get_names_from_expression = classmethod(_get_names_py314)
+
+    # No Android/iOS não há cursor de mouse: desativa o HoverBehavior (mantendo __name__ == "on_mouse_update"
+    # exigido por kivy.weakmethod.WeakMethod em Window.bind) para impedir crashes disparados por _fix_mouse_pos.
+    if IS_MOBILE:
+        def on_mouse_update(self, *args):
+            return
+
+        HoverBehavior.on_mouse_update = on_mouse_update
+
+    # Mantém _bg_color do MDCard sempre sincronizado com md_bg_color (evita card transparente ao soltar o toque no Android)
+    _orig_mdcard_on_md_bg_color = MDCard.on_md_bg_color
+
+    def _safe_mdcard_on_md_bg_color(self, instance, color):
+        _orig_mdcard_on_md_bg_color(self, instance, color)
+        if not getattr(self, "_state", 0.0):
+            self._bg_color = color
+
+    MDCard.on_md_bg_color = _safe_mdcard_on_md_bg_color
+
+    # Evita que StateLayerBehavior._set_state_layer_color importe subpacotes não usados pelo app
+    # (button, tab, textfield, navigationdrawer, appbar/asynckivy) a cada toque ou hover em MDCard.
+    def _safe_mdcard_set_state_layer_color(self):
+        if self.disabled:
+            return
+        target_color = self.theme_cls.onSurfaceColor
+        if self._state == self.state_hover and self.focus_behavior:
+            if (
+                not self.focus_color
+                or (self.theme_cls.dynamic_color and self.theme_focus_color == "Primary")
+            ):
+                self.state_layer_color = target_color[:-1] + [self._state]
+            else:
+                self.state_layer_color = self.focus_color
+        elif self._state == self.state_press:
+            self.state_layer_color = target_color[:-1] + [self._state]
+        elif not self._state:
+            self.state_layer_color = target_color[:-1] + [0.0]
+
+    MDCard._set_state_layer_color = _safe_mdcard_set_state_layer_color
 except Exception:
     if not IS_MOBILE:
         raise
@@ -264,6 +391,8 @@ class MeuApp(*_BASE_APP):
     # Chamado pelo on_release dos cards com questões cadastradas em layout.kv.
     def abrir_disciplina(self, chave_disciplina):
         """Seleciona o banco de questões da disciplina, carrega a 1ª questão e abre a Tela 2."""
+        if chave_disciplina not in BANCOS_QUESTOES:
+            return
         banco = BANCOS_QUESTOES[chave_disciplina]
         self.disciplina_atual = chave_disciplina
         self.questoes_atuais = banco["questoes"]
@@ -315,7 +444,9 @@ class MeuApp(*_BASE_APP):
 
         # Oculta o card de comentário/gabarito até o usuário escolher uma alternativa
         ids.card_comentario.opacity = 0
+        ids.card_comentario.theme_bg_color = "Custom"
         ids.card_comentario.md_bg_color = "#E0F2FE"
+        ids.card_comentario._bg_color = "#E0F2FE"
         ids.card_comentario.line_color = [0, 0, 0, 0]
         ids.lbl_comentario.text_color = "#0B5369"
         ids.lbl_comentario.text = ""
@@ -356,12 +487,16 @@ class MeuApp(*_BASE_APP):
             card_errada.theme_line_color = "Custom"
             card_errada.line_color = "#DC2626"
             ids[f"lbl_alt_{letra_escolhida}"].text_color = "#991B1B"
+            ids.card_comentario.theme_bg_color = "Custom"
             ids.card_comentario.md_bg_color = "#FEF2F2"
+            ids.card_comentario._bg_color = "#FEF2F2"
             ids.card_comentario.line_color = "#EF4444"
             ids.lbl_comentario.text_color = "#7F1D1D"
             status = f"Você marcou {letra_escolhida}. Gabarito: {correta}."
         else:
+            ids.card_comentario.theme_bg_color = "Custom"
             ids.card_comentario.md_bg_color = "#DCFCE7"
+            ids.card_comentario._bg_color = "#DCFCE7"
             ids.card_comentario.line_color = "#16A34A"
             ids.lbl_comentario.text_color = "#14532D"
             status = f"Parabéns! Você acertou (Alternativa {correta})."

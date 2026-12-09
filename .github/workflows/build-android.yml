@@ -105,6 +105,7 @@ jobs:
       - name: Limpar dist antigo preservando receitas C/C++ compiladas
         run: |
           rm -rf .buildozer/android/platform/build-*/dists
+          rm -rf .buildozer/android/platform/build-*/build/python-installs
           rm -rf bin/*.apk
 
       - name: Compilar APK com Buildozer

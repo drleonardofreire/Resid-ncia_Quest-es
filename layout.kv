@@ -18,6 +18,7 @@
         # Container principal vertical: organiza Cabeçalho (topo), ScrollView (centro) e Footer (base)
         MDBoxLayout:
             orientation: "vertical"
+            theme_bg_color: "Custom"
             md_bg_color: "#ffffff"
 
             # --- CABEÇALHO FIXO NO TOPO ---
@@ -25,14 +26,17 @@
                 orientation: "horizontal"
                 size_hint_y: None            # Altura fixa para não encolher nem rolar com os cards
                 height: "68dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#0f87ab"
                 padding: ["12dp", "12dp"]
                 spacing: "8dp"
 
                 MDCard:
                     radius: [12,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#FFFFFF"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_cabecalho("Início")
 
@@ -48,8 +52,10 @@
 
                 MDCard:
                     radius: [12,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#1B6B84"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_cabecalho("Questões")
 
@@ -65,8 +71,10 @@
 
                 MDCard:
                     radius: [12,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#1B6B84"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_cabecalho("Perfil")
 
@@ -110,9 +118,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("logica")  # Dispara o fluxo de ida para a Tela 2
 
@@ -142,9 +152,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("python")
 
@@ -174,9 +186,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("org_computadores")
 
@@ -206,9 +220,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("banco_dados")
 
@@ -238,9 +254,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("empreendedorismo")
 
@@ -270,9 +288,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("ui_ux")
 
@@ -302,9 +322,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("analise_requisitos")
 
@@ -334,9 +356,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("mobile")
 
@@ -366,9 +390,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("iot")
 
@@ -398,9 +424,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("agentes_ia")
 
@@ -430,9 +458,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("bi_big_data")
 
@@ -462,9 +492,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("fundamentos_ia")
 
@@ -494,9 +526,11 @@
                         size_hint_y: None
                         height: "126dp"
                         radius: [18,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         on_release: app.abrir_disciplina("aplicacoes_ia")
 
@@ -526,14 +560,17 @@
                 orientation: "horizontal"
                 size_hint_y: None            # Altura fixa para permanecer visível durante a rolagem
                 height: "64dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#FFFFFF"
                 padding: ["12dp", "8dp"]
                 spacing: "8dp"
 
                 MDCard:
                     radius: [14,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#EDF3F2"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Simulados")
 
@@ -549,8 +586,10 @@
 
                 MDCard:
                     radius: [14,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#FFFFFF"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Desempenho")
 
@@ -566,8 +605,10 @@
 
                 MDCard:
                     radius: [14,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#FFFFFF"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Configurações")
 
@@ -593,6 +634,7 @@
 
         MDBoxLayout:
             orientation: "vertical"
+            theme_bg_color: "Custom"
             md_bg_color: "#EDF3F2"
 
             # Barra superior da Tela 2 (botão Voltar, contador da questão e nível)
@@ -600,6 +642,7 @@
                 orientation: "horizontal"
                 size_hint_y: None
                 height: "64dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#0B5369"
                 padding: ["12dp", "10dp"]
                 spacing: "10dp"
@@ -611,9 +654,11 @@
                     size_hint: None, None
                     size: "82dp", "40dp"
                     radius: [12,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#1B6B84"
                     pos_hint: {"center_y": 0.5}
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: root.mudar_para("tela_principal", "right")  # Volta para a Tela 1 deslizando para a direita
 
@@ -641,9 +686,11 @@
                     size_hint: None, None
                     size: "82dp", "32dp"
                     radius: [16,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#FFFFFF"
                     pos_hint: {"center_y": 0.5}
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
 
                     MDLabel:
                         id: lbl_nivel_questao
@@ -660,6 +707,7 @@
             MDBoxLayout:
                 size_hint_y: None
                 height: "34dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#DCE8E6"
                 padding: ["16dp", "4dp"]
 
@@ -694,9 +742,11 @@
 
                     MDCard:
                         radius: [16,]
+                        theme_bg_color: "Custom"
                         md_bg_color: "#FFFFFF"
                         padding: "16dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         adaptive_height: True
 
                         MDLabel:
@@ -717,7 +767,8 @@
                         line_color: 0, 0, 0, 0
                         line_width: 1.5
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         adaptive_height: True
                         on_release: app.responder_questao("A")
@@ -740,7 +791,8 @@
                         line_color: 0, 0, 0, 0
                         line_width: 1.5
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         adaptive_height: True
                         on_release: app.responder_questao("B")
@@ -763,7 +815,8 @@
                         line_color: 0, 0, 0, 0
                         line_width: 1.5
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         adaptive_height: True
                         on_release: app.responder_questao("C")
@@ -786,7 +839,8 @@
                         line_color: 0, 0, 0, 0
                         line_width: 1.5
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         adaptive_height: True
                         on_release: app.responder_questao("D")
@@ -809,7 +863,8 @@
                         line_color: 0, 0, 0, 0
                         line_width: 1.5
                         padding: "14dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         ripple_behavior: True
                         adaptive_height: True
                         on_release: app.responder_questao("E")
@@ -832,7 +887,8 @@
                         line_color: 0, 0, 0, 0
                         line_width: 1.2
                         padding: "16dp"
-                        elevation: 0
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
                         adaptive_height: True
                         opacity: 0
 
@@ -849,14 +905,17 @@
                 orientation: "horizontal"
                 size_hint_y: None
                 height: "64dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#FFFFFF"
                 padding: ["16dp", "10dp"]
                 spacing: "12dp"
 
                 MDCard:
                     radius: [14,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#EDF3F2"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.questao_anterior()
 
@@ -872,8 +931,10 @@
 
                 MDCard:
                     radius: [14,]
+                    theme_bg_color: "Custom"
                     md_bg_color: "#0B5369"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.proxima_questao()
 
@@ -895,6 +956,7 @@
 
         MDBoxLayout:
             orientation: "vertical"
+            theme_bg_color: "Custom"
             md_bg_color: "#EDF3F2"
 
             # Barra superior da Tela de Desempenho
@@ -902,6 +964,7 @@
                 orientation: "horizontal"
                 size_hint_y: None
                 height: "64dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#0B5369"
                 padding: ["12dp", "10dp"]
                 spacing: "10dp"
@@ -913,7 +976,8 @@
                     theme_bg_color: "Custom"
                     md_bg_color: "#1B6B84"
                     pos_hint: {"center_y": 0.5}
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Simulados")
 
@@ -945,7 +1009,8 @@
                     theme_bg_color: "Custom"
                     md_bg_color: "#1B6B84"
                     pos_hint: {"center_y": 0.5}
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.solicitar_zerar_desempenho()
 
@@ -992,7 +1057,8 @@
                             theme_bg_color: "Custom"
                             md_bg_color: "#FFFFFF"
                             padding: "14dp"
-                            elevation: 0
+                            theme_elevation_level: "Custom"
+                            elevation_level: 0
 
                             MDBoxLayout:
                                 orientation: "vertical"
@@ -1041,7 +1107,8 @@
                             theme_bg_color: "Custom"
                             md_bg_color: "#FFFFFF"
                             padding: "14dp"
-                            elevation: 0
+                            theme_elevation_level: "Custom"
+                            elevation_level: 0
 
                             MDBoxLayout:
                                 orientation: "vertical"
@@ -1106,6 +1173,7 @@
                 orientation: "horizontal"
                 size_hint_y: None
                 height: "64dp"
+                theme_bg_color: "Custom"
                 md_bg_color: "#FFFFFF"
                 padding: ["12dp", "8dp"]
                 spacing: "8dp"
@@ -1114,7 +1182,8 @@
                     radius: [14,]
                     theme_bg_color: "Custom"
                     md_bg_color: "#FFFFFF"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Simulados")
 
@@ -1132,7 +1201,8 @@
                     radius: [14,]
                     theme_bg_color: "Custom"
                     md_bg_color: "#EDF3F2"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Desempenho")
 
@@ -1150,7 +1220,8 @@
                     radius: [14,]
                     theme_bg_color: "Custom"
                     md_bg_color: "#FFFFFF"
-                    elevation: 0
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
                     ripple_behavior: True
                     on_release: app.ao_clicar_footer("Configurações")
 
@@ -1164,57 +1235,6 @@
                         text_color: "#64748B"
                         bold: True
 
-    # =========================================================================
-    # DEMAIS TELAS DE DISCIPLINAS (CARDS 02 A 13)
-    # =========================================================================
-    TelaDisciplina:
-        name: "tela_02_programacao_python"
-        titulo_disciplina: "02 • Programação Python"
-
-    TelaDisciplina:
-        name: "tela_03_org_computadores"
-        titulo_disciplina: "03 • Organização de Computadores"
-
-    TelaDisciplina:
-        name: "tela_04_banco_dados"
-        titulo_disciplina: "04 • Banco de Dados com Python"
-
-    TelaDisciplina:
-        name: "tela_05_empreendedorismo"
-        titulo_disciplina: "05 • Empreendedorismo e Gerência de Projetos"
-
-    TelaDisciplina:
-        name: "tela_06_ui_ux"
-        titulo_disciplina: "06 • Projeto UI / UX"
-
-    TelaDisciplina:
-        name: "tela_07_analise_requisitos"
-        titulo_disciplina: "07 • Análise de Requisitos"
-
-    TelaDisciplina:
-        name: "tela_08_mobile"
-        titulo_disciplina: "08 • Desenvolvimento de Aplicativos Mobile"
-
-    TelaDisciplina:
-        name: "tela_09_iot"
-        titulo_disciplina: "09 • Internet das Coisas (IoT)"
-
-    TelaDisciplina:
-        name: "tela_10_agentes_ia"
-        titulo_disciplina: "10 • Agentes de IA"
-
-    TelaDisciplina:
-        name: "tela_11_bi_big_data"
-        titulo_disciplina: "11 • BI & Big Data"
-
-    TelaDisciplina:
-        name: "tela_12_fundamentos_ia"
-        titulo_disciplina: "12 • Fundamentos de IA e Modelos de Linguagem - Módulo 1"
-
-    TelaDisciplina:
-        name: "tela_13_aplicacoes_ia"
-        titulo_disciplina: "13 • Programando Aplicações com IA"
-
 
 # =============================================================================
 # MODELO REUTILIZÁVEL PARA AS TELAS DAS DISCIPLINAS (02 A 13)
@@ -1224,12 +1244,14 @@
 
     MDBoxLayout:
         orientation: "vertical"
+        theme_bg_color: "Custom"
         md_bg_color: "#EDF3F2"
 
         MDBoxLayout:
             orientation: "horizontal"
             size_hint_y: None
             height: "64dp"
+            theme_bg_color: "Custom"
             md_bg_color: "#0B5369"
             padding: ["12dp", "10dp"]
             spacing: "10dp"
@@ -1238,11 +1260,13 @@
                 size_hint: None, None
                 size: "82dp", "40dp"
                 radius: [12,]
+                theme_bg_color: "Custom"
                 md_bg_color: "#1B6B84"
                 pos_hint: {"center_y": 0.5}
-                elevation: 0
+                theme_elevation_level: "Custom"
+                elevation_level: 0
                 ripple_behavior: True
-                on_release: app.gerenciador.mudar_para("tela_principal", "right")
+                on_release: if root.manager: root.manager.mudar_para("tela_principal", "right")
 
                 MDLabel:
                     text: "< Voltar"
@@ -1268,12 +1292,14 @@
             height: "180dp"
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
             radius: [18,]
+            theme_bg_color: "Custom"
             md_bg_color: "#FFFFFF"
             padding: "20dp"
-            elevation: 0
+            theme_elevation_level: "Custom"
+            elevation_level: 0
 
             MDLabel:
-                text: f"Banco de questões de\\n{root.titulo_disciplina}\\n\\nPronto para receber as questões!"
+                text: "Banco de questões de\n" + root.titulo_disciplina + "\n\nPronto para receber as questões!"
                 halign: "center"
                 font_style: "Title"
                 role: "medium"
@@ -1294,9 +1320,10 @@
     theme_bg_color: "Custom"
     md_bg_color: "#FFFFFF"
     padding: "14dp"
-    elevation: 0
+    theme_elevation_level: "Custom"
+    elevation_level: 0
     ripple_behavior: True
-    on_release: app.abrir_disciplina(root.chave_disciplina)
+    on_release: if root.chave_disciplina: app.abrir_disciplina(root.chave_disciplina)
 
     MDBoxLayout:
         orientation: "vertical"
@@ -1347,11 +1374,11 @@
                     size: self.size
                     radius: [3,]
                 Color:
-                    rgba: get_color_from_hex(root.cor_acertos) if root.progresso_acertos > 0 else (0, 0, 0, 0)
+                    rgba: get_color_from_hex(root.cor_acertos) if (root.progresso_acertos > 0 and root.cor_acertos) else [0, 0, 0, 0]
                 RoundedRectangle:
                     pos: self.pos
-                    size: (self.width * root.progresso_acertos, self.height)
-                    radius: [3,]
+                    size: (max(0.0, min(1.0, root.progresso_acertos)) * self.width, self.height)
+                    radius: [3,] if root.progresso_acertos > 0 else [0,]
 
         MDLabel:
             text: root.texto_acessos
@@ -1372,8 +1399,8 @@
                     size: self.size
                     radius: [3,]
                 Color:
-                    rgba: get_color_from_hex("#0f87ab") if root.progresso_acessos > 0 else (0, 0, 0, 0)
+                    rgba: get_color_from_hex("#0f87ab") if root.progresso_acessos > 0 else [0, 0, 0, 0]
                 RoundedRectangle:
                     pos: self.pos
-                    size: (self.width * root.progresso_acessos, self.height)
-                    radius: [3,]
+                    size: (max(0.0, min(1.0, root.progresso_acessos)) * self.width, self.height)
+                    radius: [3,] if root.progresso_acessos > 0 else [0,]
