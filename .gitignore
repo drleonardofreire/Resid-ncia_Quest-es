@@ -1,0 +1,14 @@
+# Ambientes virtuais e caches Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Buildozer e artefatos locais de build
+.buildozer/
+.buildozer_global/
+bin/
+
+# Dados pessoais e variáveis de ambiente locais
+.env
+desempenho.json

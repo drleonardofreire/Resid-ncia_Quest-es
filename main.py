@@ -1,0 +1,414 @@
+import os
+
+# Define o nível de log do Kivy para exibir apenas erros no terminal
+os.environ["KIVY_LOG_LEVEL"] = "error"
+
+from kivy.utils import platform
+
+IS_MOBILE = platform in ("android", "ios")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Configurações iniciais da janela (apenas no desktop para simular celular)
+if not IS_MOBILE:
+    from kivy.config import Config
+    Config.set("graphics", "width", "390")       # Largura simulando tela de celular
+    Config.set("graphics", "height", "700")      # Altura simulando tela de celular
+    Config.set("graphics", "resizable", "0")     # Impede redimensionamento da janela
+
+from kivy.core.window import Window
+from kivy.lang import Builder
+from kivy.properties import NumericProperty, StringProperty
+from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
+# Importação do ScrollView (usado na TelaPrincipal do arquivo layout.kv para rolar os cards)
+from kivy.uix.scrollview import ScrollView
+
+from kivymd.app import MDApp
+from kivymd.uix.card import MDCard
+from desempenho import ARQUIVO_DESEMPENHO, GerenciadorDesempenho
+from questoes import BANCOS_QUESTOES         # Mapa com os bancos de questões de cada disciplina
+
+# Usa Kaki (hot-reload) apenas no desktop quando disponível; no Android usa MDApp puro
+if not IS_MOBILE:
+    try:
+        from kaki.app import App as _KakiApp
+        USAR_KAKI = True
+    except ImportError:
+        _KakiApp = None
+        USAR_KAKI = False
+else:
+    _KakiApp = None
+    USAR_KAKI = False
+
+# Define a posição inicial da janela apenas no computador
+if not IS_MOBILE:
+    Window.top = 50
+    Window.left = 1000
+
+
+class Gerenciador(ScreenManager):
+    """Gerencia a navegação e as transições entre todas as telas do aplicativo."""
+
+    # [TRANSIÇÃO TELA 1 -> TELA 2 | PASSO 3]
+    # Recebe o nome da tela de destino ("pagina_card1") e a direção da animação ("left").
+    def mudar_para(self, nome_tela, direcao="left"):
+        """Troca para a tela informada aplicando uma animação de deslizamento."""
+        # 1) Define o tipo de animação (SlideTransition = efeito de deslizar):
+        #    - "left":  a tela atual sai para a esquerda e a nova tela entra pela direita (avançar)
+        #    - "right": a tela atual sai para a direita e a nova tela entra pela esquerda (voltar)
+        self.transition = SlideTransition(direction=direcao)
+
+        # 2) Altera a propriedade "current" do ScreenManager para o "name" da tela desejada.
+        #    O Kivy procura a Screen com name == nome_tela no layout.kv e executa a transição.
+        self.current = nome_tela
+
+
+class TelaPrincipal(Screen):
+    """Tela inicial do app, exibindo cabeçalho, lista rolável (ScrollView) de disciplinas e rodapé."""
+    pass
+
+
+class TelaQuestoes(Screen):
+    """Tela de resolução das questões de múltipla escolha das disciplinas ativas."""
+    pass
+
+
+class TelaDesempenho(Screen):
+    """Tela que exibe o desempenho geral e por disciplina (acertos e acessos)."""
+    pass
+
+
+class CardDesempenhoDisciplina(MDCard):
+    """Card reutilizável com estatísticas de acertos e acessos de uma disciplina."""
+
+    chave_disciplina = StringProperty("")
+    titulo = StringProperty("")
+    texto_acertos = StringProperty("Acertos: 0/0 (0,0%)")
+    texto_erros = StringProperty("Erros: 0")
+    texto_acessos = StringProperty("Acessos: 0 (0,0%)")
+    cor_acertos = StringProperty("#0B5369")
+    progresso_acertos = NumericProperty(0.0)
+    progresso_acessos = NumericProperty(0.0)
+
+
+class TelaDisciplina(Screen):
+    """Modelo genérico reutilizado pelas disciplinas ainda sem banco de questões cadastrado."""
+
+    # Propriedade vinculada ao layout.kv para exibir dinamicamente o nome da disciplina
+    titulo_disciplina = StringProperty("Disciplina")
+
+
+_BASE_APP = (_KakiApp, MDApp) if USAR_KAKI else (MDApp,)
+
+
+class MeuApp(*_BASE_APP):
+    """Classe principal do aplicativo (KivyMD puro no Android e com Kaki hot-reload no PC)."""
+
+    # Ativa o modo debug do Kaki apenas no desktop para recarregar o layout ao salvar layout.kv
+    DEBUG = 1 if USAR_KAKI else 0
+
+    # Arquivos .kv monitorados pelo hot-reload do Kaki
+    KV_FILES = [
+        os.path.join(BASE_DIR, "layout.kv"),
+    ]
+
+    # Mapeamento das classes Python usadas no layout.kv para recarregamento dinâmico
+    CLASSES = {
+        "Gerenciador": "main",
+        "TelaPrincipal": "main",
+        "TelaQuestoes": "main",
+        "TelaDesempenho": "main",
+        "CardDesempenhoDisciplina": "main",
+        "TelaDisciplina": "main",
+    }
+
+    # Controle de estado do simulado atual (disciplina ativa, lista de questões e índice)
+    disciplina_atual = "logica"
+    questoes_atuais = BANCOS_QUESTOES["logica"]["questoes"]
+    indice_questao_atual = 0
+    ja_respondeu = False
+    confirmando_zerar = False
+    _kv_carregado = False
+    _teclado_vinculado = False
+
+    def _caminho_arquivo_desempenho(self):
+        """Usa user_data_dir no Android (pasta gravável persistente) e pasta local no PC."""
+        if IS_MOBILE:
+            return os.path.join(self.user_data_dir, "desempenho.json")
+        return ARQUIVO_DESEMPENHO
+
+    def _ao_pressionar_tecla(self, window, key, *args):
+        """Trata o botão Voltar físico/gesto do Android (keycode 27)."""
+        if key == 27 and hasattr(self, "gerenciador") and self.gerenciador:
+            if self.gerenciador.current != "tela_principal":
+                self._resetar_botao_zerar()
+                self.gerenciador.mudar_para("tela_principal", direcao="right")
+                return True
+        return False
+
+    def build(self):
+        """Ponto de entrada padrão do MDApp (usado no Android ou sem Kaki)."""
+        if USAR_KAKI:
+            return super().build()
+        if not self._kv_carregado:
+            Builder.load_file(os.path.join(BASE_DIR, "layout.kv"))
+            self._kv_carregado = True
+        return self.build_app()
+
+    def build_app(self):
+        """Constrói e retorna o widget raiz (Gerenciador de telas) do aplicativo."""
+        self.theme_cls.theme_style = "Light"
+        self.theme_cls.theme_style_switch_animation = False
+        self.desempenho = GerenciadorDesempenho(
+            BANCOS_QUESTOES.keys(),
+            caminho_arquivo=self._caminho_arquivo_desempenho(),
+        )
+        if not self._teclado_vinculado:
+            Window.bind(on_keyboard=self._ao_pressionar_tecla)
+            self._teclado_vinculado = True
+        # Guarda a instância do Gerenciador em self.gerenciador para permitir
+        # trocar de tela e acessar os ids dos widgets a partir dos métodos do app
+        self.gerenciador = Gerenciador()
+        return self.gerenciador
+
+    # [TRANSIÇÃO TELA 1 -> TELA 2 | PASSO 2]
+    # Chamado pelo on_release dos cards com questões cadastradas em layout.kv.
+    def abrir_disciplina(self, chave_disciplina):
+        """Seleciona o banco de questões da disciplina, carrega a 1ª questão e abre a Tela 2."""
+        banco = BANCOS_QUESTOES[chave_disciplina]
+        self.disciplina_atual = chave_disciplina
+        self.questoes_atuais = banco["questoes"]
+        self.desempenho.registrar_acesso(chave_disciplina)
+        self._resetar_botao_zerar()
+
+        # 1) Atualiza o título da disciplina exibido na Tela 2 e reinicia para a questão 01
+        self.gerenciador.ids.lbl_titulo_disciplina.text = banco["titulo"]
+        self.indice_questao_atual = 0
+
+        # 2) Preenche os widgets da Tela 2 (enunciado, alternativas, contador) via self.gerenciador.ids
+        #    ANTES da transição acontecer, para a tela já aparecer pronta na animação
+        self.carregar_questao()
+
+        # 3) Pede ao Gerenciador para deslizar para a tela cujo name é "pagina_card1" (Tela 2)
+        self.gerenciador.mudar_para("pagina_card1", direcao="left")
+
+    def abrir_logica_programacao(self):
+        """Atalho mantido por compatibilidade para abrir a disciplina 01 (Lógica de Programação)."""
+        self.abrir_disciplina("logica")
+
+    def carregar_questao(self):
+        """Preenche os labels e restaura as cores das alternativas para a questão atual."""
+        self.ja_respondeu = False
+        q = self.questoes_atuais[self.indice_questao_atual]
+        total = len(self.questoes_atuais)
+
+        # Atalho para acessar os widgets definidos com 'id' no layout.kv
+        ids = self.gerenciador.ids
+
+        # Atualiza contador, nível de dificuldade e enunciado
+        ids.lbl_contador_questao.text = f"Questão {q['numero']}/{total}"
+        ids.lbl_nivel_questao.text = q["nivel"]
+        ids.lbl_enunciado.text = q["enunciado"]
+
+        # Atualiza o texto e reseta o estilo visual das alternativas de A até E
+        for letra in ["A", "B", "C", "D", "E"]:
+            card = ids[f"card_alt_{letra}"]
+            label = ids[f"lbl_alt_{letra}"]
+
+            card.theme_bg_color = "Custom"
+            card.md_bg_color = "#FFFFFF"
+            card._bg_color = "#FFFFFF"
+            card.theme_line_color = "Custom"
+            card.line_color = [0, 0, 0, 0]
+            label.text = f"{letra}) {q['alternativas'][letra]}"
+            label.text_color = "#1E293B"
+            label.bold = False
+
+        # Oculta o card de comentário/gabarito até o usuário escolher uma alternativa
+        ids.card_comentario.opacity = 0
+        ids.card_comentario.md_bg_color = "#E0F2FE"
+        ids.card_comentario.line_color = [0, 0, 0, 0]
+        ids.lbl_comentario.text_color = "#0B5369"
+        ids.lbl_comentario.text = ""
+
+        # Retorna a rolagem da tela de questões para o topo ao carregar uma nova questão
+        if "scroll_questoes" in ids:
+            ids.scroll_questoes.scroll_y = 1
+
+    def responder_questao(self, letra_escolhida):
+        """Valida a resposta selecionada, destaca o gabarito e exibe o comentário explicativo."""
+        # Impede responder a mesma questão mais de uma vez
+        if self.ja_respondeu:
+            return
+        self.ja_respondeu = True
+
+        q = self.questoes_atuais[self.indice_questao_atual]
+        correta = q["correta"]
+        acertou = letra_escolhida == correta
+        self.desempenho.registrar_resposta(self.disciplina_atual, acertou)
+        ids = self.gerenciador.ids
+
+        # Destaca em verde suave com borda verde e texto escuro legível a alternativa correta
+        card_correta = ids[f"card_alt_{correta}"]
+        card_correta.theme_bg_color = "Custom"
+        card_correta.md_bg_color = "#DCFCE7"
+        card_correta._bg_color = "#DCFCE7"
+        card_correta.theme_line_color = "Custom"
+        card_correta.line_color = "#16A34A"
+        ids[f"lbl_alt_{correta}"].text_color = "#14532D"
+        ids[f"lbl_alt_{correta}"].bold = True
+
+        # Se o usuário errou, destaca em vermelho suave a alternativa marcada
+        if letra_escolhida != correta:
+            card_errada = ids[f"card_alt_{letra_escolhida}"]
+            card_errada.theme_bg_color = "Custom"
+            card_errada.md_bg_color = "#FEE2E2"
+            card_errada._bg_color = "#FEE2E2"
+            card_errada.theme_line_color = "Custom"
+            card_errada.line_color = "#DC2626"
+            ids[f"lbl_alt_{letra_escolhida}"].text_color = "#991B1B"
+            ids.card_comentario.md_bg_color = "#FEF2F2"
+            ids.card_comentario.line_color = "#EF4444"
+            ids.lbl_comentario.text_color = "#7F1D1D"
+            status = f"Você marcou {letra_escolhida}. Gabarito: {correta}."
+        else:
+            ids.card_comentario.md_bg_color = "#DCFCE7"
+            ids.card_comentario.line_color = "#16A34A"
+            ids.lbl_comentario.text_color = "#14532D"
+            status = f"Parabéns! Você acertou (Alternativa {correta})."
+
+        # Exibe o feedback e o comentário detalhado da questão
+        ids.lbl_comentario.text = f"{status}\n\nComentário: {q['comentario']}"
+        ids.card_comentario.opacity = 1
+
+    def proxima_questao(self):
+        """Avança para a próxima questão da disciplina atual, se não estiver na última."""
+        if self.indice_questao_atual < len(self.questoes_atuais) - 1:
+            self.indice_questao_atual += 1
+            self.carregar_questao()
+
+    def questao_anterior(self):
+        """Retorna para a questão anterior da disciplina atual, se não estiver na primeira."""
+        if self.indice_questao_atual > 0:
+            self.indice_questao_atual -= 1
+            self.carregar_questao()
+
+    @staticmethod
+    def _formatar_pct(valor):
+        """Formata um percentual com uma casa decimal no padrão brasileiro."""
+        return f"{valor:.1f}%".replace(".", ",")
+
+    @staticmethod
+    def _cor_por_acerto(pct, respondidas):
+        """Define a cor de destaque de acordo com a taxa de acertos."""
+        if respondidas == 0:
+            return "#0B5369"
+        if pct >= 70.0:
+            return "#16A34A"
+        if pct >= 40.0:
+            return "#D97706"
+        return "#DC2626"
+
+    def _resetar_botao_zerar(self):
+        """Restaura o botão Zerar para seu estado padrão."""
+        self.confirmando_zerar = False
+        if not hasattr(self, "gerenciador") or not self.gerenciador:
+            return
+        ids = self.gerenciador.ids
+        if "btn_zerar_desempenho" in ids and "lbl_zerar_desempenho" in ids:
+            btn = ids.btn_zerar_desempenho
+            btn.theme_bg_color = "Custom"
+            btn.md_bg_color = "#1B6B84"
+            btn._bg_color = "#1B6B84"
+            ids.lbl_zerar_desempenho.text = "Zerar"
+
+    def solicitar_zerar_desempenho(self):
+        """Exige confirmação em dois cliques antes de zerar o histórico salvo."""
+        ids = self.gerenciador.ids
+        if not self.confirmando_zerar:
+            self.confirmando_zerar = True
+            btn = ids.btn_zerar_desempenho
+            btn.theme_bg_color = "Custom"
+            btn.md_bg_color = "#DC2626"
+            btn._bg_color = "#DC2626"
+            ids.lbl_zerar_desempenho.text = "Confirmar?"
+            return
+
+        self.desempenho.zerar()
+        self._resetar_botao_zerar()
+        self.atualizar_tela_desempenho()
+
+    def atualizar_tela_desempenho(self):
+        """Preenche o resumo geral e os cards por disciplina na tela de Desempenho."""
+        resumo = self.desempenho.obter_resumo()
+        ids = self.gerenciador.ids
+
+        pct_acertos_geral = resumo["pct_acertos_geral"]
+        cor_geral = self._cor_por_acerto(pct_acertos_geral, resumo["total_respondidas"])
+
+        ids.lbl_resumo_pct_acertos.text = self._formatar_pct(pct_acertos_geral)
+        ids.lbl_resumo_pct_acertos.text_color = cor_geral
+        ids.lbl_resumo_qtd_acertos.text = (
+            f"{resumo['total_acertos']} de {resumo['total_respondidas']} respondidas"
+        )
+        ids.lbl_resumo_erros.text = f"Erros: {resumo['total_erros']}"
+
+        ids.lbl_resumo_qtd_acessos.text = str(resumo["total_acessos"])
+        ids.lbl_resumo_pct_acessos.text = (
+            f"{self._formatar_pct(resumo['pct_cobertura_acessos'])} dos cards"
+        )
+        ids.lbl_resumo_disciplinas_acessadas.text = (
+            f"{resumo['disciplinas_acessadas']} de {resumo['total_disciplinas']} disciplinas"
+        )
+
+        container = ids.lista_desempenho_disciplinas
+        container.clear_widgets()
+
+        for chave, banco in BANCOS_QUESTOES.items():
+            d = resumo["por_disciplina"][chave]
+            pct_acertos_str = self._formatar_pct(d["pct_acertos"])
+            pct_acessos_str = self._formatar_pct(d["pct_acessos"])
+            cor_disc = self._cor_por_acerto(d["pct_acertos"], d["respondidas"])
+            palavra_acesso = "acesso" if d["acessos"] == 1 else "acessos"
+
+            card = CardDesempenhoDisciplina(
+                chave_disciplina=chave,
+                titulo=banco["titulo"],
+                texto_acertos=f"Acertos: {d['acertos']}/{d['respondidas']} ({pct_acertos_str})",
+                texto_erros=f"Erros: {d['erros']}",
+                texto_acessos=(
+                    f"Acessos: {d['acessos']} {palavra_acesso} ({pct_acessos_str} do total)"
+                ),
+                cor_acertos=cor_disc,
+                progresso_acertos=d["pct_acertos"] / 100.0,
+                progresso_acessos=d["pct_acessos"] / 100.0,
+            )
+            container.add_widget(card)
+
+    def abrir_desempenho(self):
+        """Atualiza os dados de desempenho e abre a tela de Desempenho."""
+        self._resetar_botao_zerar()
+        self.atualizar_tela_desempenho()
+        if "scroll_desempenho" in self.gerenciador.ids:
+            self.gerenciador.ids.scroll_desempenho.scroll_y = 1
+        if self.gerenciador.current != "tela_desempenho":
+            self.gerenciador.mudar_para("tela_desempenho", direcao="left")
+
+    def ao_clicar_cabecalho(self, nome_botao):
+        """Trata os cliques nos botões do cabeçalho da tela principal."""
+        print(f"[CABEÇALHO] Você clicou em: {nome_botao}")
+
+    def ao_clicar_footer(self, nome_aba):
+        """Trata os cliques nas abas do rodapé."""
+        if nome_aba == "Desempenho":
+            self.abrir_desempenho()
+        elif nome_aba == "Simulados":
+            self._resetar_botao_zerar()
+            if self.gerenciador.current != "tela_principal":
+                self.gerenciador.mudar_para("tela_principal", direcao="right")
+        else:
+            print(f"[FOOTER] Você clicou em: {nome_aba}")
+
+
+# Ponto de entrada do aplicativo
+if __name__ == "__main__":
+    MeuApp().run()

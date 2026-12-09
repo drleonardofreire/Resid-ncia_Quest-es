@@ -1,0 +1,1379 @@
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+# =============================================================================
+# GERENCIADOR DE TELAS (ScreenManager)
+# Controla qual tela está visível no momento e anima as transições entre elas.
+# Dentro desta regra, "root" sempre aponta para o próprio Gerenciador,
+# e "app" aponta para a instância de MeuApp (em main.py).
+# =============================================================================
+<Gerenciador>:
+
+    # =========================================================================
+    # TELA 1: TELA PRINCIPAL (CABEÇALHO + SCROLLVIEW COM 13 CARDS + FOOTER)
+    # Por ser a primeira tela declarada no Gerenciador, é a tela inicial do app.
+    # =========================================================================
+    TelaPrincipal:
+        name: "tela_principal"       # Identificador único usado para voltar a esta tela
+
+        # Container principal vertical: organiza Cabeçalho (topo), ScrollView (centro) e Footer (base)
+        MDBoxLayout:
+            orientation: "vertical"
+            md_bg_color: "#ffffff"
+
+            # --- CABEÇALHO FIXO NO TOPO ---
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None            # Altura fixa para não encolher nem rolar com os cards
+                height: "68dp"
+                md_bg_color: "#0f87ab"
+                padding: ["12dp", "12dp"]
+                spacing: "8dp"
+
+                MDCard:
+                    radius: [12,]
+                    md_bg_color: "#FFFFFF"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_cabecalho("Início")
+
+                    MDLabel:
+                        text: "Início"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
+                        bold: True
+
+                MDCard:
+                    radius: [12,]
+                    md_bg_color: "#1B6B84"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_cabecalho("Questões")
+
+                    MDLabel:
+                        text: "Questões"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+                MDCard:
+                    radius: [12,]
+                    md_bg_color: "#1B6B84"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_cabecalho("Perfil")
+
+                    MDLabel:
+                        text: "Perfil"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+            # --- ÁREA CENTRAL ROLÁVEL COM SCROLLVIEW (CARDS DAS DISCIPLINAS) ---
+            ScrollView:
+                id: scroll_principal
+                do_scroll_x: False                         # Desativa a rolagem horizontal
+                do_scroll_y: True                          # Ativa a rolagem vertical
+                scroll_type: ["bars", "content"]           # Permite rolar arrastando o conteúdo ou a barra lateral
+                bar_width: "8dp"                           # Largura da barra de rolagem (visível e fácil de clicar)
+                bar_margin: "2dp"                          # Espaço entre a barra de rolagem e a borda direita
+                bar_color: "#0B5369E6"                     # Cor da barra quando o usuário está rolando
+                bar_inactive_color: "#0B536959"            # Cor suave da barra quando está parada
+                scroll_wheel_distance: "40dp"              # Distância percorrida a cada giro da rodinha do mouse
+
+                # Grade com 2 colunas que armazena os 13 cards dentro do ScrollView
+                MDGridLayout:
+                    cols: 2
+                    padding: ["14dp", "14dp", "18dp", "14dp"]  # Margem direita maior para não sobrepor a barra
+                    spacing: "12dp"
+                    size_hint_y: None                      # Obrigatório: desativa altura proporcional para permitir rolagem
+                    height: self.minimum_height            # Ajusta a altura total do grid à soma dos cards filhos
+
+                    # CARD 01: Lógica de Programação com Python (46 questões)
+                    # [TRANSIÇÃO TELA 1 -> TELA 2 | PASSO 1]
+                    # Quando o usuário clica e solta este card, o evento "on_release"
+                    # chama app.abrir_disciplina("logica") em main.py.
+                    # Ele passa pelo Python (em vez de chamar root.mudar_para direto)
+                    # porque precisa carregar a Questão 01 antes de mostrar a Tela 2.
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("logica")  # Dispara o fluxo de ida para a Tela 2
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "01 • 46 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Lógica de Programação com Python"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 02: Programação Python (49 questões — arquivo único)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("python")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "02 • 49 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Programação Python"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 03: Organização de Computadores (127 questões únicas — Lote 03 + Caderno 100 + Lote 15)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("org_computadores")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "03 • 127 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Organização de Computadores"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 04: Banco de Dados com Python (105 questões — arquivo único)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("banco_dados")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "04 • 105 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Banco de Dados com Python"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 05: Empreendedorismo e Gerência de Projetos (53 questões — arquivo único)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("empreendedorismo")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "05 • 53 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Empreendedorismo e Gerência de Projetos"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 06: Projeto UI / UX (55 questões — arquivo único)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("ui_ux")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "06 • 55 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Projeto UI / UX"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 07: Análise de Requisitos (45 questões únicas — Lote 07 + Lote 19)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("analise_requisitos")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "07 • 45 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Análise de Requisitos"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 08: Desenvolvimento de Aplicativos Mobile (43 questões únicas — Lote 08 + Lote 20)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("mobile")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "08 • 43 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Desenvolvimento de Aplicativos Mobile"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 09: Internet das Coisas (IoT) (170 questões — arquivo único)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("iot")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "09 • 170 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Internet das Coisas (IoT)"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 10: Agentes de IA (157 questões)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("agentes_ia")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "10 • 157 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Agentes de IA"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 11: BI & Big Data (132 questões — arquivo único)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("bi_big_data")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "11 • 132 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "BI & Big Data"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 12: Fundamentos de IA e Modelos de Linguagem - Módulo 1 (56 questões)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("fundamentos_ia")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "12 • 56 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Fundamentos de IA e LLM (Módulo 1)"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+                    # CARD 13: Programando Aplicações com IA (157 questões — Banco de 150 Questões Comentadas + 7 extras)
+                    MDCard:
+                        size_hint_y: None
+                        height: "126dp"
+                        radius: [18,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        on_release: app.abrir_disciplina("aplicacoes_ia")
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: "6dp"
+
+                            MDLabel:
+                                text: "13 • 157 QUESTÕES"
+                                font_style: "Label"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#0B5369"
+                                bold: True
+                                adaptive_height: True
+
+                            MDLabel:
+                                text: "Programando Aplicações com IA"
+                                font_style: "Title"
+                                role: "small"
+                                theme_text_color: "Custom"
+                                text_color: "#1E293B"
+                                bold: True
+
+            # --- FOOTER FIXO NA BASE ---
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None            # Altura fixa para permanecer visível durante a rolagem
+                height: "64dp"
+                md_bg_color: "#FFFFFF"
+                padding: ["12dp", "8dp"]
+                spacing: "8dp"
+
+                MDCard:
+                    radius: [14,]
+                    md_bg_color: "#EDF3F2"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Simulados")
+
+                    MDLabel:
+                        text: "Simulados"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    md_bg_color: "#FFFFFF"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Desempenho")
+
+                    MDLabel:
+                        text: "Desempenho"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#64748B"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    md_bg_color: "#FFFFFF"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Configurações")
+
+                    MDLabel:
+                        text: "Ajustes"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#64748B"
+                        bold: True
+
+
+    # =========================================================================
+    # TELA 2: QUESTÕES DE LÓGICA DE PROGRAMAÇÃO (CARD 01)
+    # [TRANSIÇÃO TELA 1 -> TELA 2 | PASSO 4 (DESTINO)]
+    # O Gerenciador encontra esta tela porque o "name" abaixo ("pagina_card1")
+    # corresponde exatamente ao nome passado em mudar_para("pagina_card1", "left").
+    # =========================================================================
+    TelaQuestoes:
+        name: "pagina_card1"         # Nome buscado por self.gerenciador.mudar_para("pagina_card1", ...)
+
+        MDBoxLayout:
+            orientation: "vertical"
+            md_bg_color: "#EDF3F2"
+
+            # Barra superior da Tela 2 (botão Voltar, contador da questão e nível)
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: "64dp"
+                md_bg_color: "#0B5369"
+                padding: ["12dp", "10dp"]
+                spacing: "10dp"
+
+                # [TRANSIÇÃO DE VOLTA: TELA 2 -> TELA 1]
+                # Aqui não é preciso carregar dados antes, então o botão chama direto
+                # root.mudar_para(...) no Gerenciador com direção "right" (desliza de volta).
+                MDCard:
+                    size_hint: None, None
+                    size: "82dp", "40dp"
+                    radius: [12,]
+                    md_bg_color: "#1B6B84"
+                    pos_hint: {"center_y": 0.5}
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: root.mudar_para("tela_principal", "right")  # Volta para a Tela 1 deslizando para a direita
+
+                    MDLabel:
+                        text: "< Voltar"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "medium"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+                MDLabel:
+                    id: lbl_contador_questao
+                    text: "Questão 01/30"
+                    halign: "center"
+                    font_style: "Title"
+                    role: "medium"
+                    theme_text_color: "Custom"
+                    text_color: "#FFFFFF"
+                    bold: True
+
+                MDCard:
+                    size_hint: None, None
+                    size: "82dp", "32dp"
+                    radius: [16,]
+                    md_bg_color: "#FFFFFF"
+                    pos_hint: {"center_y": 0.5}
+                    elevation: 0
+
+                    MDLabel:
+                        id: lbl_nivel_questao
+                        text: "Fácil"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "small"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
+                        bold: True
+
+            # Faixa discreta identificando a disciplina aberta na tela de questões
+            MDBoxLayout:
+                size_hint_y: None
+                height: "34dp"
+                md_bg_color: "#DCE8E6"
+                padding: ["16dp", "4dp"]
+
+                MDLabel:
+                    id: lbl_titulo_disciplina
+                    text: "01 • Lógica de Programação com Python"
+                    halign: "center"
+                    valign: "center"
+                    font_style: "Label"
+                    role: "medium"
+                    theme_text_color: "Custom"
+                    text_color: "#0B5369"
+                    bold: True
+
+            ScrollView:
+                id: scroll_questoes
+                do_scroll_x: False
+                do_scroll_y: True
+                scroll_type: ["bars", "content"]
+                bar_width: "6dp"
+                bar_margin: "2dp"
+                bar_color: "#0B5369E6"
+                bar_inactive_color: "#0B536959"
+                scroll_wheel_distance: "40dp"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: ["16dp", "14dp", "18dp", "16dp"]
+                    spacing: "12dp"
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    MDCard:
+                        radius: [16,]
+                        md_bg_color: "#FFFFFF"
+                        padding: "16dp"
+                        elevation: 0
+                        adaptive_height: True
+
+                        MDLabel:
+                            id: lbl_enunciado
+                            text: "Carregando enunciado..."
+                            font_style: "Body"
+                            role: "medium"
+                            theme_text_color: "Custom"
+                            text_color: "#1E293B"
+                            adaptive_height: True
+
+                    MDCard:
+                        id: card_alt_A
+                        radius: [14,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#FFFFFF"
+                        theme_line_color: "Custom"
+                        line_color: 0, 0, 0, 0
+                        line_width: 1.5
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        adaptive_height: True
+                        on_release: app.responder_questao("A")
+
+                        MDLabel:
+                            id: lbl_alt_A
+                            text: "A) ..."
+                            font_style: "Body"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: "#1E293B"
+                            adaptive_height: True
+
+                    MDCard:
+                        id: card_alt_B
+                        radius: [14,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#FFFFFF"
+                        theme_line_color: "Custom"
+                        line_color: 0, 0, 0, 0
+                        line_width: 1.5
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        adaptive_height: True
+                        on_release: app.responder_questao("B")
+
+                        MDLabel:
+                            id: lbl_alt_B
+                            text: "B) ..."
+                            font_style: "Body"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: "#1E293B"
+                            adaptive_height: True
+
+                    MDCard:
+                        id: card_alt_C
+                        radius: [14,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#FFFFFF"
+                        theme_line_color: "Custom"
+                        line_color: 0, 0, 0, 0
+                        line_width: 1.5
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        adaptive_height: True
+                        on_release: app.responder_questao("C")
+
+                        MDLabel:
+                            id: lbl_alt_C
+                            text: "C) ..."
+                            font_style: "Body"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: "#1E293B"
+                            adaptive_height: True
+
+                    MDCard:
+                        id: card_alt_D
+                        radius: [14,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#FFFFFF"
+                        theme_line_color: "Custom"
+                        line_color: 0, 0, 0, 0
+                        line_width: 1.5
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        adaptive_height: True
+                        on_release: app.responder_questao("D")
+
+                        MDLabel:
+                            id: lbl_alt_D
+                            text: "D) ..."
+                            font_style: "Body"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: "#1E293B"
+                            adaptive_height: True
+
+                    MDCard:
+                        id: card_alt_E
+                        radius: [14,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#FFFFFF"
+                        theme_line_color: "Custom"
+                        line_color: 0, 0, 0, 0
+                        line_width: 1.5
+                        padding: "14dp"
+                        elevation: 0
+                        ripple_behavior: True
+                        adaptive_height: True
+                        on_release: app.responder_questao("E")
+
+                        MDLabel:
+                            id: lbl_alt_E
+                            text: "E) ..."
+                            font_style: "Body"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: "#1E293B"
+                            adaptive_height: True
+
+                    MDCard:
+                        id: card_comentario
+                        radius: [16,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#E0F2FE"
+                        theme_line_color: "Custom"
+                        line_color: 0, 0, 0, 0
+                        line_width: 1.2
+                        padding: "16dp"
+                        elevation: 0
+                        adaptive_height: True
+                        opacity: 0
+
+                        MDLabel:
+                            id: lbl_comentario
+                            text: ""
+                            font_style: "Body"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: "#0B5369"
+                            adaptive_height: True
+
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: "64dp"
+                md_bg_color: "#FFFFFF"
+                padding: ["16dp", "10dp"]
+                spacing: "12dp"
+
+                MDCard:
+                    radius: [14,]
+                    md_bg_color: "#EDF3F2"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.questao_anterior()
+
+                    MDLabel:
+                        text: "Anterior"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    md_bg_color: "#0B5369"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.proxima_questao()
+
+                    MDLabel:
+                        text: "Próxima Questão"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+    # =========================================================================
+    # TELA DE DESEMPENHO (ACERTOS E ACESSOS — GERAL E POR DISCIPLINA)
+    # =========================================================================
+    TelaDesempenho:
+        name: "tela_desempenho"
+
+        MDBoxLayout:
+            orientation: "vertical"
+            md_bg_color: "#EDF3F2"
+
+            # Barra superior da Tela de Desempenho
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: "64dp"
+                md_bg_color: "#0B5369"
+                padding: ["12dp", "10dp"]
+                spacing: "10dp"
+
+                MDCard:
+                    size_hint: None, None
+                    size: "82dp", "40dp"
+                    radius: [12,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#1B6B84"
+                    pos_hint: {"center_y": 0.5}
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Simulados")
+
+                    MDLabel:
+                        text: "< Voltar"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "medium"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+                MDLabel:
+                    text: "Desempenho"
+                    halign: "center"
+                    valign: "center"
+                    font_style: "Title"
+                    role: "medium"
+                    theme_text_color: "Custom"
+                    text_color: "#FFFFFF"
+                    bold: True
+
+                MDCard:
+                    id: btn_zerar_desempenho
+                    size_hint: None, None
+                    size: "82dp", "36dp"
+                    radius: [12,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#1B6B84"
+                    pos_hint: {"center_y": 0.5}
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.solicitar_zerar_desempenho()
+
+                    MDLabel:
+                        id: lbl_zerar_desempenho
+                        text: "Zerar"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "small"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+            # Conteúdo rolável com resumo geral e detalhamento por disciplina
+            ScrollView:
+                id: scroll_desempenho
+                do_scroll_x: False
+                do_scroll_y: True
+                scroll_type: ["bars", "content"]
+                bar_width: "6dp"
+                bar_margin: "2dp"
+                bar_color: "#0B5369E6"
+                bar_inactive_color: "#0B536959"
+                scroll_wheel_distance: "40dp"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: ["14dp", "14dp", "18dp", "16dp"]
+                    spacing: "12dp"
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    # Cards de resumo geral lado a lado (Acertos e Acessos)
+                    MDGridLayout:
+                        cols: 2
+                        spacing: "10dp"
+                        size_hint_y: None
+                        height: "136dp"
+
+                        # Card Resumo de Acertos
+                        MDCard:
+                            radius: [16,]
+                            theme_bg_color: "Custom"
+                            md_bg_color: "#FFFFFF"
+                            padding: "14dp"
+                            elevation: 0
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: "4dp"
+
+                                MDLabel:
+                                    text: "ACERTOS"
+                                    font_style: "Label"
+                                    role: "small"
+                                    theme_text_color: "Custom"
+                                    text_color: "#0B5369"
+                                    bold: True
+                                    adaptive_height: True
+
+                                MDLabel:
+                                    id: lbl_resumo_pct_acertos
+                                    text: "0,0%"
+                                    font_style: "Headline"
+                                    role: "medium"
+                                    theme_text_color: "Custom"
+                                    text_color: "#0B5369"
+                                    bold: True
+                                    adaptive_height: True
+
+                                MDLabel:
+                                    id: lbl_resumo_qtd_acertos
+                                    text: "0 de 0 respondidas"
+                                    font_style: "Body"
+                                    role: "small"
+                                    theme_text_color: "Custom"
+                                    text_color: "#1E293B"
+                                    adaptive_height: True
+
+                                MDLabel:
+                                    id: lbl_resumo_erros
+                                    text: "Erros: 0"
+                                    font_style: "Label"
+                                    role: "small"
+                                    theme_text_color: "Custom"
+                                    text_color: "#64748B"
+                                    adaptive_height: True
+
+                        # Card Resumo de Acessos
+                        MDCard:
+                            radius: [16,]
+                            theme_bg_color: "Custom"
+                            md_bg_color: "#FFFFFF"
+                            padding: "14dp"
+                            elevation: 0
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: "4dp"
+
+                                MDLabel:
+                                    text: "ACESSOS"
+                                    font_style: "Label"
+                                    role: "small"
+                                    theme_text_color: "Custom"
+                                    text_color: "#0B5369"
+                                    bold: True
+                                    adaptive_height: True
+
+                                MDLabel:
+                                    id: lbl_resumo_qtd_acessos
+                                    text: "0"
+                                    font_style: "Headline"
+                                    role: "medium"
+                                    theme_text_color: "Custom"
+                                    text_color: "#0f87ab"
+                                    bold: True
+                                    adaptive_height: True
+
+                                MDLabel:
+                                    id: lbl_resumo_pct_acessos
+                                    text: "0,0% dos cards"
+                                    font_style: "Body"
+                                    role: "small"
+                                    theme_text_color: "Custom"
+                                    text_color: "#1E293B"
+                                    adaptive_height: True
+
+                                MDLabel:
+                                    id: lbl_resumo_disciplinas_acessadas
+                                    text: "0 de 13 disciplinas"
+                                    font_style: "Label"
+                                    role: "small"
+                                    theme_text_color: "Custom"
+                                    text_color: "#64748B"
+                                    adaptive_height: True
+
+                    MDLabel:
+                        text: "Desempenho por disciplina"
+                        font_style: "Title"
+                        role: "small"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
+                        bold: True
+                        adaptive_height: True
+                        padding: ["2dp", "4dp", "2dp", "0dp"]
+
+                    MDBoxLayout:
+                        id: lista_desempenho_disciplinas
+                        orientation: "vertical"
+                        spacing: "10dp"
+                        size_hint_y: None
+                        height: self.minimum_height
+
+            # Footer fixo na base (com a aba Desempenho destacada)
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: "64dp"
+                md_bg_color: "#FFFFFF"
+                padding: ["12dp", "8dp"]
+                spacing: "8dp"
+
+                MDCard:
+                    radius: [14,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#FFFFFF"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Simulados")
+
+                    MDLabel:
+                        text: "Simulados"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#64748B"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#EDF3F2"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Desempenho")
+
+                    MDLabel:
+                        text: "Desempenho"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#FFFFFF"
+                    elevation: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Configurações")
+
+                    MDLabel:
+                        text: "Ajustes"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#64748B"
+                        bold: True
+
+    # =========================================================================
+    # DEMAIS TELAS DE DISCIPLINAS (CARDS 02 A 13)
+    # =========================================================================
+    TelaDisciplina:
+        name: "tela_02_programacao_python"
+        titulo_disciplina: "02 • Programação Python"
+
+    TelaDisciplina:
+        name: "tela_03_org_computadores"
+        titulo_disciplina: "03 • Organização de Computadores"
+
+    TelaDisciplina:
+        name: "tela_04_banco_dados"
+        titulo_disciplina: "04 • Banco de Dados com Python"
+
+    TelaDisciplina:
+        name: "tela_05_empreendedorismo"
+        titulo_disciplina: "05 • Empreendedorismo e Gerência de Projetos"
+
+    TelaDisciplina:
+        name: "tela_06_ui_ux"
+        titulo_disciplina: "06 • Projeto UI / UX"
+
+    TelaDisciplina:
+        name: "tela_07_analise_requisitos"
+        titulo_disciplina: "07 • Análise de Requisitos"
+
+    TelaDisciplina:
+        name: "tela_08_mobile"
+        titulo_disciplina: "08 • Desenvolvimento de Aplicativos Mobile"
+
+    TelaDisciplina:
+        name: "tela_09_iot"
+        titulo_disciplina: "09 • Internet das Coisas (IoT)"
+
+    TelaDisciplina:
+        name: "tela_10_agentes_ia"
+        titulo_disciplina: "10 • Agentes de IA"
+
+    TelaDisciplina:
+        name: "tela_11_bi_big_data"
+        titulo_disciplina: "11 • BI & Big Data"
+
+    TelaDisciplina:
+        name: "tela_12_fundamentos_ia"
+        titulo_disciplina: "12 • Fundamentos de IA e Modelos de Linguagem - Módulo 1"
+
+    TelaDisciplina:
+        name: "tela_13_aplicacoes_ia"
+        titulo_disciplina: "13 • Programando Aplicações com IA"
+
+
+# =============================================================================
+# MODELO REUTILIZÁVEL PARA AS TELAS DAS DISCIPLINAS (02 A 13)
+# =============================================================================
+<TelaDisciplina>:
+    titulo_disciplina: "Disciplina"
+
+    MDBoxLayout:
+        orientation: "vertical"
+        md_bg_color: "#EDF3F2"
+
+        MDBoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: "64dp"
+            md_bg_color: "#0B5369"
+            padding: ["12dp", "10dp"]
+            spacing: "10dp"
+
+            MDCard:
+                size_hint: None, None
+                size: "82dp", "40dp"
+                radius: [12,]
+                md_bg_color: "#1B6B84"
+                pos_hint: {"center_y": 0.5}
+                elevation: 0
+                ripple_behavior: True
+                on_release: app.gerenciador.mudar_para("tela_principal", "right")
+
+                MDLabel:
+                    text: "< Voltar"
+                    halign: "center"
+                    valign: "center"
+                    font_style: "Label"
+                    role: "medium"
+                    theme_text_color: "Custom"
+                    text_color: "#FFFFFF"
+                    bold: True
+
+            MDLabel:
+                text: root.titulo_disciplina
+                halign: "center"
+                font_style: "Title"
+                role: "small"
+                theme_text_color: "Custom"
+                text_color: "#FFFFFF"
+                bold: True
+
+        MDCard:
+            size_hint: 0.9, None
+            height: "180dp"
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+            radius: [18,]
+            md_bg_color: "#FFFFFF"
+            padding: "20dp"
+            elevation: 0
+
+            MDLabel:
+                text: f"Banco de questões de\\n{root.titulo_disciplina}\\n\\nPronto para receber as questões!"
+                halign: "center"
+                font_style: "Title"
+                role: "medium"
+                theme_text_color: "Custom"
+                text_color: "#0B5369"
+                bold: True
+
+        Widget:
+
+
+# =============================================================================
+# CARD REUTILIZÁVEL DE DESEMPENHO POR DISCIPLINA
+# =============================================================================
+<CardDesempenhoDisciplina>:
+    size_hint_y: None
+    adaptive_height: True
+    radius: [16,]
+    theme_bg_color: "Custom"
+    md_bg_color: "#FFFFFF"
+    padding: "14dp"
+    elevation: 0
+    ripple_behavior: True
+    on_release: app.abrir_disciplina(root.chave_disciplina)
+
+    MDBoxLayout:
+        orientation: "vertical"
+        spacing: "6dp"
+        adaptive_height: True
+
+        MDLabel:
+            text: root.titulo
+            font_style: "Title"
+            role: "small"
+            theme_text_color: "Custom"
+            text_color: "#1E293B"
+            bold: True
+            adaptive_height: True
+
+        MDBoxLayout:
+            orientation: "horizontal"
+            adaptive_height: True
+            spacing: "8dp"
+
+            MDLabel:
+                text: root.texto_acertos
+                font_style: "Label"
+                role: "medium"
+                theme_text_color: "Custom"
+                text_color: root.cor_acertos
+                bold: True
+                adaptive_height: True
+
+            MDLabel:
+                text: root.texto_erros
+                halign: "right"
+                font_style: "Label"
+                role: "small"
+                theme_text_color: "Custom"
+                text_color: "#64748B"
+                adaptive_height: True
+                size_hint_x: 0.42
+
+        Widget:
+            size_hint_y: None
+            height: "6dp"
+            canvas:
+                Color:
+                    rgba: get_color_from_hex("#E2E8F0")
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [3,]
+                Color:
+                    rgba: get_color_from_hex(root.cor_acertos) if root.progresso_acertos > 0 else (0, 0, 0, 0)
+                RoundedRectangle:
+                    pos: self.pos
+                    size: (self.width * root.progresso_acertos, self.height)
+                    radius: [3,]
+
+        MDLabel:
+            text: root.texto_acessos
+            font_style: "Label"
+            role: "medium"
+            theme_text_color: "Custom"
+            text_color: "#0B5369"
+            adaptive_height: True
+
+        Widget:
+            size_hint_y: None
+            height: "6dp"
+            canvas:
+                Color:
+                    rgba: get_color_from_hex("#E2E8F0")
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [3,]
+                Color:
+                    rgba: get_color_from_hex("#0f87ab") if root.progresso_acessos > 0 else (0, 0, 0, 0)
+                RoundedRectangle:
+                    pos: self.pos
+                    size: (self.width * root.progresso_acessos, self.height)
+                    radius: [3,]
