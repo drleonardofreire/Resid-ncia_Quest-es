@@ -20,7 +20,7 @@ source.exclude_dirs = tests, bin, .venv, .git, .github, .buildozer, __pycache__
 source.exclude_patterns = desempenho.json, .env
 
 # Versão do aplicativo
-version = 1.0.4
+version = 1.0.5
 
 # Dependências empacotadas no Android (Kivy 2.3.2 + KivyMD 2.0 + asynckivy 0.6.x compatível)
 requirements = python3,kivy==2.3.2,https://github.com/kivymd/KivyMD/archive/master.zip,materialyoucolor,pillow,filetype,docutils,pygments,asynckivy==0.6.4,asyncgui==0.6.3,exceptiongroup,pyjnius,android

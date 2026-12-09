@@ -1,4 +1,5 @@
 #:import get_color_from_hex kivy.utils.get_color_from_hex
+#:import dp kivy.metrics.dp
 
 # =============================================================================
 # GERENCIADOR DE TELAS (ScreenManager)
@@ -19,16 +20,16 @@
         MDBoxLayout:
             orientation: "vertical"
             theme_bg_color: "Custom"
-            md_bg_color: "#ffffff"
+            md_bg_color: "#EDF3F2"
 
             # --- CABEÇALHO FIXO NO TOPO ---
             MDBoxLayout:
                 orientation: "horizontal"
-                size_hint_y: None            # Altura fixa para não encolher nem rolar com os cards
-                height: "68dp"
+                size_hint_y: None            # Altura fixa + margem segura da barra de status do Android
+                height: dp(68) + app.inset_topo
                 theme_bg_color: "Custom"
                 md_bg_color: "#0f87ab"
-                padding: ["12dp", "12dp"]
+                padding: [dp(12), dp(12) + app.inset_topo, dp(12), dp(12)]
                 spacing: "8dp"
 
                 MDCard:
@@ -558,11 +559,11 @@
             # --- FOOTER FIXO NA BASE ---
             MDBoxLayout:
                 orientation: "horizontal"
-                size_hint_y: None            # Altura fixa para permanecer visível durante a rolagem
-                height: "64dp"
+                size_hint_y: None            # Altura fixa + margem segura da barra de navegação do Android
+                height: dp(64) + app.inset_base
                 theme_bg_color: "Custom"
                 md_bg_color: "#FFFFFF"
-                padding: ["12dp", "8dp"]
+                padding: [dp(12), dp(8), dp(12), dp(8) + app.inset_base]
                 spacing: "8dp"
 
                 MDCard:
@@ -641,10 +642,10 @@
             MDBoxLayout:
                 orientation: "horizontal"
                 size_hint_y: None
-                height: "64dp"
+                height: dp(64) + app.inset_topo
                 theme_bg_color: "Custom"
                 md_bg_color: "#0B5369"
-                padding: ["12dp", "10dp"]
+                padding: [dp(12), dp(10) + app.inset_topo, dp(12), dp(10)]
                 spacing: "10dp"
 
                 # [TRANSIÇÃO DE VOLTA: TELA 2 -> TELA 1]
@@ -904,10 +905,10 @@
             MDBoxLayout:
                 orientation: "horizontal"
                 size_hint_y: None
-                height: "64dp"
+                height: dp(64) + app.inset_base
                 theme_bg_color: "Custom"
                 md_bg_color: "#FFFFFF"
-                padding: ["16dp", "10dp"]
+                padding: [dp(16), dp(10), dp(16), dp(10) + app.inset_base]
                 spacing: "12dp"
 
                 MDCard:
@@ -963,10 +964,10 @@
             MDBoxLayout:
                 orientation: "horizontal"
                 size_hint_y: None
-                height: "64dp"
+                height: dp(64) + app.inset_topo
                 theme_bg_color: "Custom"
                 md_bg_color: "#0B5369"
-                padding: ["12dp", "10dp"]
+                padding: [dp(12), dp(10) + app.inset_topo, dp(12), dp(10)]
                 spacing: "10dp"
 
                 MDCard:
@@ -1172,10 +1173,10 @@
             MDBoxLayout:
                 orientation: "horizontal"
                 size_hint_y: None
-                height: "64dp"
+                height: dp(64) + app.inset_base
                 theme_bg_color: "Custom"
                 md_bg_color: "#FFFFFF"
-                padding: ["12dp", "8dp"]
+                padding: [dp(12), dp(8), dp(12), dp(8) + app.inset_base]
                 spacing: "8dp"
 
                 MDCard:
@@ -1250,10 +1251,10 @@
         MDBoxLayout:
             orientation: "horizontal"
             size_hint_y: None
-            height: "64dp"
+            height: dp(64) + app.inset_topo
             theme_bg_color: "Custom"
             md_bg_color: "#0B5369"
-            padding: ["12dp", "10dp"]
+            padding: [dp(12), dp(10) + app.inset_topo, dp(12), dp(10)]
             spacing: "10dp"
 
             MDCard:

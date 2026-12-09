@@ -121,9 +121,11 @@ if not IS_MOBILE:
     Config.set("graphics", "resizable", "0")     # Impede redimensionamento da janela
 
 try:
+    from kivy.clock import Clock
     from kivy.core.window import Window
     from kivy.lang import Builder
     from kivy.lang.parser import ParserRuleProperty
+    from kivy.metrics import dp
     from kivy.properties import NumericProperty, StringProperty
     from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
     # Importação do ScrollView (usado na TelaPrincipal do arquivo layout.kv para rolar os cards)
@@ -238,7 +240,8 @@ except Exception:
         raise
     _ERRO_IMPORTACAO = traceback.format_exc()
     ScreenManager = Screen = MDCard = MDApp = object
-    SlideTransition = Builder = Window = None
+    SlideTransition = Builder = Window = Clock = None
+    dp = lambda x: x
     NumericProperty = StringProperty = lambda *a, **kw: None
     ARQUIVO_DESEMPENHO = ""
     GerenciadorDesempenho = None
@@ -338,6 +341,10 @@ class MeuApp(*_BASE_APP):
         "TelaDisciplina": "main",
     }
 
+    # Margens seguras (safe area) para não sobrepor barra de status nem barra de navegação do Android
+    inset_topo = NumericProperty(0.0)
+    inset_base = NumericProperty(0.0)
+
     # Controle de estado do simulado atual (disciplina ativa, lista de questões e índice)
     disciplina_atual = "logica"
     questoes_atuais = BANCOS_QUESTOES["logica"]["questoes"]
@@ -346,6 +353,56 @@ class MeuApp(*_BASE_APP):
     confirmando_zerar = False
     _kv_carregado = False
     _teclado_vinculado = False
+    _insets_vinculados = False
+
+    def _atualizar_insets_sistema(self, *args):
+        """Calcula a altura real da Status Bar / câmera frontal e da Navigation Bar no Android."""
+        if not IS_MOBILE:
+            self.inset_topo = 0.0
+            self.inset_base = 0.0
+            return
+
+        topo_min = dp(36)
+        base_min = dp(48)
+        topo_px = 0
+        base_px = 0
+
+        try:
+            from jnius import autoclass
+
+            PythonActivity = autoclass("org.kivy.android.PythonActivity")
+            BuildVersion = autoclass("android.os.Build$VERSION")
+            activity = PythonActivity.mActivity
+            if activity is not None:
+                res = activity.getResources()
+                if res is not None:
+                    sb_id = res.getIdentifier("status_bar_height", "dimen", "android")
+                    if sb_id > 0:
+                        topo_px = max(topo_px, int(res.getDimensionPixelSize(sb_id)))
+                    nb_id = res.getIdentifier("navigation_bar_height", "dimen", "android")
+                    if nb_id > 0:
+                        base_px = max(base_px, int(res.getDimensionPixelSize(nb_id)))
+
+                window = activity.getWindow()
+                decor = window.getDecorView() if window is not None else None
+                root_insets = decor.getRootWindowInsets() if decor is not None else None
+                if root_insets is not None:
+                    sdk_int = int(BuildVersion.SDK_INT)
+                    if sdk_int >= 30:
+                        WindowInsetsType = autoclass("android.view.WindowInsets$Type")
+                        mask = WindowInsetsType.systemBars() | WindowInsetsType.displayCutout()
+                        ins = root_insets.getInsets(mask)
+                        if ins is not None:
+                            topo_px = max(topo_px, int(ins.top))
+                            base_px = max(base_px, int(ins.bottom))
+                    else:
+                        topo_px = max(topo_px, int(root_insets.getSystemWindowInsetTop()))
+                        base_px = max(base_px, int(root_insets.getSystemWindowInsetBottom()))
+        except Exception as exc:
+            print(f"[INSETS] Usando margem segura padrão: {exc}")
+
+        self.inset_topo = float(max(topo_min, topo_px) + dp(6))
+        self.inset_base = float(max(base_min, base_px) + dp(6))
 
     def _caminho_arquivo_desempenho(self):
         """Usa user_data_dir no Android (pasta gravável persistente) e pasta local no PC."""
@@ -382,6 +439,13 @@ class MeuApp(*_BASE_APP):
         if not self._teclado_vinculado:
             Window.bind(on_keyboard=self._ao_pressionar_tecla)
             self._teclado_vinculado = True
+        if IS_MOBILE:
+            self._atualizar_insets_sistema()
+            Clock.schedule_once(self._atualizar_insets_sistema, 0.15)
+            Clock.schedule_once(self._atualizar_insets_sistema, 0.6)
+            if not self._insets_vinculados:
+                Window.bind(on_resize=self._atualizar_insets_sistema)
+                self._insets_vinculados = True
         # Guarda a instância do Gerenciador em self.gerenciador para permitir
         # trocar de tela e acessar os ids dos widgets a partir dos métodos do app
         self.gerenciador = Gerenciador()
@@ -620,7 +684,16 @@ class MeuApp(*_BASE_APP):
 
     def ao_clicar_cabecalho(self, nome_botao):
         """Trata os cliques nos botões do cabeçalho da tela principal."""
-        print(f"[CABEÇALHO] Você clicou em: {nome_botao}")
+        if nome_botao == "Início":
+            self._resetar_botao_zerar()
+            if self.gerenciador.current != "tela_principal":
+                self.gerenciador.mudar_para("tela_principal", direcao="right")
+            if "scroll_principal" in self.gerenciador.ids:
+                self.gerenciador.ids.scroll_principal.scroll_y = 1
+        elif nome_botao == "Questões":
+            self.abrir_disciplina(self.disciplina_atual)
+        elif nome_botao == "Perfil":
+            self.abrir_desempenho()
 
     def ao_clicar_footer(self, nome_aba):
         """Trata os cliques nas abas do rodapé."""
@@ -630,8 +703,10 @@ class MeuApp(*_BASE_APP):
             self._resetar_botao_zerar()
             if self.gerenciador.current != "tela_principal":
                 self.gerenciador.mudar_para("tela_principal", direcao="right")
+            elif "scroll_principal" in self.gerenciador.ids:
+                self.gerenciador.ids.scroll_principal.scroll_y = 1
         else:
-            print(f"[FOOTER] Você clicou em: {nome_aba}")
+            self.abrir_desempenho()
 
 
 # Ponto de entrada do aplicativo
