@@ -34,7 +34,7 @@ fullscreen = 0
 # Configurações Android
 android.api = 33
 android.minapi = 24
-android.ndk = 25b
+android.ndk = 27c
 android.accept_sdk_license = True
 android.enable_androidx = True
 

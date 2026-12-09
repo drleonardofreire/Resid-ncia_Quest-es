@@ -41,15 +41,21 @@ jobs:
             libncursesw5-dev \
             libtinfo5 \
             cmake \
+            ninja-build \
             libffi-dev \
             libssl-dev \
+            libsqlite3-dev \
+            libbz2-dev \
+            liblzma-dev \
+            uuid-dev \
             libltdl-dev \
             patch \
             ccache
 
-      - name: Preparar Android SDK (build-tools estável 34.0.0 e API 33)
+      - name: Preparar Android SDK e NDK 27 (estáveis)
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          NDK_DIR="${ANDROID_NDK_HOME:-/usr/local/lib/android/sdk/ndk/27.3.13750724}"
           REAL_SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
           sudo chown -R "$USER:$USER" "$SDK_DIR"
           set +o pipefail
@@ -69,33 +75,45 @@ jobs:
           EOF
           chmod +x "$SDK_DIR/tools/bin/sdkmanager"
 
-          echo "Verificando aidl e sdkmanager:"
+          echo "Verificando aidl, sdkmanager e clang_lib_dir do NDK 27:"
           ls -la "$SDK_DIR/build-tools/34.0.0/aidl" "$SDK_DIR/tools/bin/sdkmanager"
+          ls -d "$NDK_DIR"/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/*/lib/linux
+
           python -c "
           p = open('buildozer.spec', encoding='utf-8').read()
-          ins = '[app]\nandroid.sdk_path = $SDK_DIR\nandroid.skip_update = True\n'
+          ins = '[app]\nandroid.sdk_path = $SDK_DIR\nandroid.ndk_path = $NDK_DIR\nandroid.skip_update = True\n'
           assert p.startswith('[app]\n')
           open('buildozer.spec', 'w', encoding='utf-8').write(p.replace('[app]\n', ins, 1))
           "
 
-      - name: Instalar Buildozer (master) e Cython
+      - name: Instalar Buildozer (master), Meson e Cython
         run: |
           python -m pip install --upgrade pip "setuptools<70" wheel
-          python -m pip install --upgrade "cython==0.29.36" "git+https://github.com/kivy/buildozer.git@master"
+          python -m pip install --upgrade "cython==0.29.36" meson "git+https://github.com/kivy/buildozer.git@master"
 
-      - name: Cache do Buildozer
-        uses: actions/cache@v4
+      - name: Restaurar cache do Buildozer
+        id: cache-buildozer
+        uses: actions/cache/restore@v4
         with:
           path: |
             .buildozer
             ~/.buildozer
-          key: buildozer-v4-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v5-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            buildozer-v4-${{ runner.os }}-
+            buildozer-v5-${{ runner.os }}-
 
       - name: Compilar APK com Buildozer
         run: |
           buildozer -v android debug
+
+      - name: Salvar cache do Buildozer
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .buildozer
+            ~/.buildozer
+          key: ${{ steps.cache-buildozer.outputs.cache-primary-key }}
 
       - name: Publicar APK para download
         uses: actions/upload-artifact@v4
