@@ -52,7 +52,7 @@ jobs:
             patch \
             ccache
 
-      - name: Preparar Android SDK e NDK 27 (estáveis)
+      - name: Preparar Android SDK (API 35) e NDK 27
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           NDK_DIR="${ANDROID_NDK_HOME:-/usr/local/lib/android/sdk/ndk/27.3.13750724}"
@@ -61,7 +61,7 @@ jobs:
           set +o pipefail
           yes | "$REAL_SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null || true
           set -o pipefail
-          "$REAL_SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
+          "$REAL_SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
           # Cria wrapper em tools/bin/sdkmanager (caminho esperado pelo Buildozer) filtrando pacotes -rc
           mkdir -p "$SDK_DIR/tools/bin"
@@ -76,7 +76,7 @@ jobs:
           chmod +x "$SDK_DIR/tools/bin/sdkmanager"
 
           echo "Verificando aidl, sdkmanager e clang_lib_dir do NDK 27:"
-          ls -la "$SDK_DIR/build-tools/34.0.0/aidl" "$SDK_DIR/tools/bin/sdkmanager"
+          ls -la "$SDK_DIR/build-tools/35.0.0/aidl" "$SDK_DIR/tools/bin/sdkmanager"
           ls -d "$NDK_DIR"/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/*/lib/linux
 
           python -c "
@@ -102,9 +102,52 @@ jobs:
           restore-keys: |
             buildozer-v5-${{ runner.os }}-
 
+      - name: Limpar dist antigo preservando receitas C/C++ compiladas
+        run: |
+          rm -rf .buildozer/android/platform/build-*/dists
+          rm -rf bin/*.apk
+
       - name: Compilar APK com Buildozer
+        env:
+          LDFLAGS: "-Wl,-z,max-page-size=16384"
         run: |
           buildozer -v android debug
+
+      - name: Verificar integridade dos pacotes dentro do APK
+        run: |
+          python - << 'PY'
+          import glob, io, tarfile, zipfile
+
+          apks = glob.glob("bin/*.apk")
+          assert apks, "Nenhum APK encontrado em bin/"
+          apk_path = apks[0]
+          print("Verificando APK:", apk_path)
+
+          with zipfile.ZipFile(apk_path) as zf:
+              private_entries = [n for n in zf.namelist() if "private." in n]
+              assert private_entries, f"Arquivo private.* nao encontrado em {zf.namelist()[:30]}"
+              print("Encontrado pacote interno:", private_entries[0])
+              raw_tar = zf.read(private_entries[0])
+
+          with tarfile.open(fileobj=io.BytesIO(raw_tar), mode="r:*") as tf:
+              names = tf.getnames()
+
+          obrigatorios = [
+              "filetype",
+              "kivymd",
+              "materialyoucolor/dynamiccolor/color_spec",
+              "asynckivy",
+              "asyncgui",
+              "PIL",
+              "layout.kv",
+              "database",
+          ]
+          for item in obrigatorios:
+              achou = any(item in n for n in names)
+              print(f"  Check {item}: {'OK' if achou else 'FALHOU'}")
+              assert achou, f"Pacote/arquivo ausente no APK: {item}"
+          print("TODOS OS PACOTES OBRIGATORIOS CONFIRMADOS NO APK!")
+          PY
 
       - name: Salvar cache do Buildozer
         if: always()

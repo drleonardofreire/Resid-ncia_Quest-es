@@ -1,12 +1,43 @@
 import os
-
-# Define o nível de log do Kivy para exibir apenas erros no terminal
-os.environ["KIVY_LOG_LEVEL"] = "error"
+import traceback
 
 from kivy.utils import platform
 
 IS_MOBILE = platform in ("android", "ios")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Define o nível de log apenas no desktop (no Android mantém log completo no Logcat)
+if not IS_MOBILE:
+    os.environ["KIVY_LOG_LEVEL"] = "error"
+
+
+def _exibir_erro_mobile(erro_txt):
+    """Exibe qualquer erro inesperado na tela do celular em vez de fechar silenciosamente."""
+    from kivy.app import App as _FallbackKivyApp
+    from kivy.uix.label import Label as _FallbackLabel
+    from kivy.uix.scrollview import ScrollView as _FallbackScroll
+
+    class _TelaErroApp(_FallbackKivyApp):
+        def build(self):
+            sv = _FallbackScroll()
+            lbl = _FallbackLabel(
+                text=f"Erro ao iniciar app:\n\n{erro_txt}",
+                size_hint_y=None,
+                padding=(24, 24),
+                halign="left",
+                valign="top",
+            )
+            lbl.bind(
+                width=lambda inst, w: setattr(inst, "text_size", (max(100, w - 48), None)),
+                texture_size=lambda inst, ts: setattr(inst, "height", ts[1] + 48),
+            )
+            sv.add_widget(lbl)
+            return sv
+
+    _TelaErroApp().run()
+
+
+_ERRO_IMPORTACAO = None
 
 # Configurações iniciais da janela (apenas no desktop para simular celular)
 if not IS_MOBILE:
@@ -15,17 +46,28 @@ if not IS_MOBILE:
     Config.set("graphics", "height", "700")      # Altura simulando tela de celular
     Config.set("graphics", "resizable", "0")     # Impede redimensionamento da janela
 
-from kivy.core.window import Window
-from kivy.lang import Builder
-from kivy.properties import NumericProperty, StringProperty
-from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
-# Importação do ScrollView (usado na TelaPrincipal do arquivo layout.kv para rolar os cards)
-from kivy.uix.scrollview import ScrollView
+try:
+    from kivy.core.window import Window
+    from kivy.lang import Builder
+    from kivy.properties import NumericProperty, StringProperty
+    from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
+    # Importação do ScrollView (usado na TelaPrincipal do arquivo layout.kv para rolar os cards)
+    from kivy.uix.scrollview import ScrollView
 
-from kivymd.app import MDApp
-from kivymd.uix.card import MDCard
-from desempenho import ARQUIVO_DESEMPENHO, GerenciadorDesempenho
-from questoes import BANCOS_QUESTOES         # Mapa com os bancos de questões de cada disciplina
+    from kivymd.app import MDApp
+    from kivymd.uix.card import MDCard
+    from desempenho import ARQUIVO_DESEMPENHO, GerenciadorDesempenho
+    from questoes import BANCOS_QUESTOES         # Mapa com os bancos de questões de cada disciplina
+except Exception:
+    if not IS_MOBILE:
+        raise
+    _ERRO_IMPORTACAO = traceback.format_exc()
+    ScreenManager = Screen = MDCard = MDApp = object
+    SlideTransition = Builder = Window = None
+    NumericProperty = StringProperty = lambda *a, **kw: None
+    ARQUIVO_DESEMPENHO = ""
+    GerenciadorDesempenho = None
+    BANCOS_QUESTOES = {"logica": {"titulo": "", "questoes": []}}
 
 # Usa Kaki (hot-reload) apenas no desktop quando disponível; no Android usa MDApp puro
 if not IS_MOBILE:
@@ -411,4 +453,16 @@ class MeuApp(*_BASE_APP):
 
 # Ponto de entrada do aplicativo
 if __name__ == "__main__":
-    MeuApp().run()
+    if _ERRO_IMPORTACAO:
+        print(_ERRO_IMPORTACAO)
+        _exibir_erro_mobile(_ERRO_IMPORTACAO)
+    else:
+        try:
+            MeuApp().run()
+        except Exception:
+            erro_txt = traceback.format_exc()
+            print(erro_txt)
+            if IS_MOBILE:
+                _exibir_erro_mobile(erro_txt)
+            else:
+                raise
