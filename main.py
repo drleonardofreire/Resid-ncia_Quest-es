@@ -236,6 +236,29 @@ try:
             self.state_layer_color = target_color[:-1] + [0.0]
 
     MDCard._set_state_layer_color = _safe_mdcard_set_state_layer_color
+
+    # Evita que StateLayerBehavior.on_disabled importe subpacotes não usados (list -> fitimage -> behaviors.ios)
+    # quando um MDCard é criado ou alterado com disabled=True no Android.
+    def _safe_mdcard_on_disabled(self, instance, value):
+        if value and not self._is_already_disabled:
+            self._is_already_disabled = True
+            self.state_layer_color = (
+                {
+                    "filled": self.theme_cls.surfaceColor[:-1]
+                    + [self.card_filled_opacity_value_disabled_state_container],
+                    "outlined": self.theme_cls.outlineColor[:-1]
+                    + [self.card_outlined_opacity_value_disabled_state_container],
+                    "elevated": self.theme_cls.surfaceVariantColor[:-1]
+                    + [self.card_opacity_value_disabled_state_elevated_container],
+                }.get(self.style, self.theme_cls.surfaceColor[:-1] + [0.38])
+                if not self.md_bg_color_disabled
+                else self.md_bg_color_disabled
+            )
+        elif not value and self._is_already_disabled:
+            self.state_layer_color = self.theme_cls.transparentColor
+            self._is_already_disabled = False
+
+    MDCard.on_disabled = _safe_mdcard_on_disabled
 except Exception:
     if not IS_MOBILE:
         raise
