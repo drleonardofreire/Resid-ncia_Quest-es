@@ -132,6 +132,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_logica
                                 text: "01 • 46 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -166,6 +167,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_python
                                 text: "02 • 49 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -200,6 +202,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_org_computadores
                                 text: "03 • 127 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -234,6 +237,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_banco_dados
                                 text: "04 • 105 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -268,6 +272,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_empreendedorismo
                                 text: "05 • 53 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -302,6 +307,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_ui_ux
                                 text: "06 • 55 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -336,6 +342,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_analise_requisitos
                                 text: "07 • 45 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -370,6 +377,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_mobile
                                 text: "08 • 43 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -404,6 +412,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_iot
                                 text: "09 • 170 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -438,6 +447,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_agentes_ia
                                 text: "10 • 157 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -472,6 +482,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_bi_big_data
                                 text: "11 • 132 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -506,6 +517,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_fundamentos_ia
                                 text: "12 • 56 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -540,6 +552,7 @@
                             spacing: "6dp"
 
                             MDLabel:
+                                id: lbl_qtd_aplicacoes_ia
                                 text: "13 • 157 QUESTÕES"
                                 font_style: "Label"
                                 role: "small"
@@ -611,10 +624,10 @@
                     theme_elevation_level: "Custom"
                     elevation_level: 0
                     ripple_behavior: True
-                    on_release: app.ao_clicar_footer("Configurações")
+                    on_release: app.ao_clicar_footer("Acertos")
 
                     MDLabel:
-                        text: "Ajustes"
+                        text: "Acertos"
                         halign: "center"
                         valign: "center"
                         font_style: "Label"
@@ -1224,16 +1237,239 @@
                     theme_elevation_level: "Custom"
                     elevation_level: 0
                     ripple_behavior: True
-                    on_release: app.ao_clicar_footer("Configurações")
+                    on_release: app.ao_clicar_footer("Acertos")
 
                     MDLabel:
-                        text: "Ajustes"
+                        text: "Acertos"
                         halign: "center"
                         valign: "center"
                         font_style: "Label"
                         role: "large"
                         theme_text_color: "Custom"
                         text_color: "#64748B"
+                        bold: True
+
+    # =========================================================================
+    # TELA DE QUESTÕES ACERTADAS (BANCO DE ACERTOS / REVISÃO)
+    # =========================================================================
+    TelaAcertos:
+        name: "tela_acertos"
+
+        MDBoxLayout:
+            orientation: "vertical"
+            theme_bg_color: "Custom"
+            md_bg_color: "#EDF3F2"
+
+            # Barra superior da seção Questões Acertadas
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: dp(64) + app.inset_topo
+                theme_bg_color: "Custom"
+                md_bg_color: "#0B5369"
+                padding: [dp(12), dp(10) + app.inset_topo, dp(12), dp(10)]
+                spacing: "10dp"
+
+                MDCard:
+                    size_hint: None, None
+                    size: "82dp", "40dp"
+                    radius: [12,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#1B6B84"
+                    pos_hint: {"center_y": 0.5}
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Simulados")
+
+                    MDLabel:
+                        text: "< Voltar"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "medium"
+                        theme_text_color: "Custom"
+                        text_color: "#FFFFFF"
+                        bold: True
+
+                MDLabel:
+                    text: "Questões Acertadas"
+                    halign: "center"
+                    valign: "center"
+                    font_style: "Title"
+                    role: "medium"
+                    theme_text_color: "Custom"
+                    text_color: "#FFFFFF"
+                    bold: True
+
+                MDCard:
+                    size_hint: None, None
+                    size: "86dp", "32dp"
+                    radius: [16,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#DCFCE7"
+                    pos_hint: {"center_y": 0.5}
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
+
+                    MDLabel:
+                        id: lbl_total_acertos_banco
+                        text: "0 acertos"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "small"
+                        theme_text_color: "Custom"
+                        text_color: "#14532D"
+                        bold: True
+
+            # Filtro horizontal por tema (para revisão direcionada)
+            MDBoxLayout:
+                size_hint_y: None
+                height: "48dp"
+                theme_bg_color: "Custom"
+                md_bg_color: "#DCE8E6"
+                padding: ["10dp", "6dp"]
+
+                ScrollView:
+                    do_scroll_x: True
+                    do_scroll_y: False
+                    bar_width: 0
+
+                    MDBoxLayout:
+                        id: lista_filtros_acertos
+                        orientation: "horizontal"
+                        spacing: "8dp"
+                        size_hint_x: None
+                        width: self.minimum_width
+
+            # Lista rolável das questões acertadas
+            ScrollView:
+                id: scroll_acertos
+                do_scroll_x: False
+                do_scroll_y: True
+                scroll_type: ["bars", "content"]
+                bar_width: "6dp"
+                bar_margin: "2dp"
+                bar_color: "#0B5369E6"
+                bar_inactive_color: "#0B536959"
+                scroll_wheel_distance: "40dp"
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    padding: ["14dp", "14dp", "18dp", "16dp"]
+                    spacing: "12dp"
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    MDLabel:
+                        id: lbl_vazio_acertos
+                        text: "Nenhuma questão acertada até o momento.\n\nAo acertar uma questão nos temas, ela será salva aqui para revisão."
+                        halign: "center"
+                        font_style: "Body"
+                        role: "medium"
+                        theme_text_color: "Custom"
+                        text_color: "#475569"
+                        adaptive_height: True
+                        padding: ["12dp", "24dp"]
+
+                    MDBoxLayout:
+                        id: lista_questoes_acertadas
+                        orientation: "vertical"
+                        spacing: "12dp"
+                        size_hint_y: None
+                        height: self.minimum_height
+
+                    MDCard:
+                        id: btn_carregar_mais_acertos
+                        size_hint_y: None
+                        height: "44dp"
+                        radius: [12,]
+                        theme_bg_color: "Custom"
+                        md_bg_color: "#0B5369"
+                        theme_elevation_level: "Custom"
+                        elevation_level: 0
+                        ripple_behavior: True
+                        opacity: 0
+                        disabled: True
+                        on_release: app.carregar_mais_acertos()
+
+                        MDLabel:
+                            id: lbl_carregar_mais_acertos
+                            text: "Mostrar mais"
+                            halign: "center"
+                            valign: "center"
+                            font_style: "Label"
+                            role: "large"
+                            theme_text_color: "Custom"
+                            text_color: "#FFFFFF"
+                            bold: True
+
+            # Footer fixo na base (com a aba Acertos destacada)
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: dp(64) + app.inset_base
+                theme_bg_color: "Custom"
+                md_bg_color: "#FFFFFF"
+                padding: [dp(12), dp(8), dp(12), dp(8) + app.inset_base]
+                spacing: "8dp"
+
+                MDCard:
+                    radius: [14,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#FFFFFF"
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Simulados")
+
+                    MDLabel:
+                        text: "Simulados"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#64748B"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#FFFFFF"
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Desempenho")
+
+                    MDLabel:
+                        text: "Desempenho"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#64748B"
+                        bold: True
+
+                MDCard:
+                    radius: [14,]
+                    theme_bg_color: "Custom"
+                    md_bg_color: "#EDF3F2"
+                    theme_elevation_level: "Custom"
+                    elevation_level: 0
+                    ripple_behavior: True
+                    on_release: app.ao_clicar_footer("Acertos")
+
+                    MDLabel:
+                        text: "Acertos"
+                        halign: "center"
+                        valign: "center"
+                        font_style: "Label"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: "#0B5369"
                         bold: True
 
 
@@ -1405,3 +1641,131 @@
                     pos: self.pos
                     size: (max(0.0, min(1.0, root.progresso_acessos)) * self.width, self.height)
                     radius: [3,] if root.progresso_acessos > 0 else [0,]
+
+
+# =============================================================================
+# CHIP DE FILTRO E CARD REUTILIZÁVEL DA SEÇÃO QUESTÕES ACERTADAS
+# =============================================================================
+<ChipFiltroAcertos>:
+    size_hint: None, None
+    size: lbl_chip.texture_size[0] + dp(24), dp(34)
+    radius: [16,]
+    theme_bg_color: "Custom"
+    md_bg_color: "#0B5369" if root.ativo else "#FFFFFF"
+    theme_elevation_level: "Custom"
+    elevation_level: 0
+    ripple_behavior: True
+    on_release: if root.chave_filtro: app.filtrar_acertos(root.chave_filtro)
+
+    MDLabel:
+        id: lbl_chip
+        text: root.titulo
+        halign: "center"
+        valign: "center"
+        font_style: "Label"
+        role: "medium"
+        theme_text_color: "Custom"
+        text_color: "#FFFFFF" if root.ativo else "#0B5369"
+        bold: True
+
+
+<CardQuestaoAcertada>:
+    size_hint_y: None
+    adaptive_height: True
+    radius: [16,]
+    theme_bg_color: "Custom"
+    md_bg_color: "#FFFFFF"
+    padding: "14dp"
+    theme_elevation_level: "Custom"
+    elevation_level: 0
+
+    MDBoxLayout:
+        orientation: "vertical"
+        spacing: "8dp"
+        adaptive_height: True
+
+        MDBoxLayout:
+            orientation: "horizontal"
+            adaptive_height: True
+            spacing: "8dp"
+
+            MDLabel:
+                text: root.titulo_tema
+                font_style: "Label"
+                role: "medium"
+                theme_text_color: "Custom"
+                text_color: "#0B5369"
+                bold: True
+                adaptive_height: True
+
+            MDLabel:
+                text: root.meta_questao
+                halign: "right"
+                font_style: "Label"
+                role: "small"
+                theme_text_color: "Custom"
+                text_color: "#475569"
+                adaptive_height: True
+                size_hint_x: 0.38
+
+        MDLabel:
+            text: root.enunciado
+            font_style: "Body"
+            role: "small"
+            theme_text_color: "Custom"
+            text_color: "#1E293B"
+            adaptive_height: True
+
+        MDCard:
+            size_hint_y: None
+            adaptive_height: True
+            radius: [12,]
+            theme_bg_color: "Custom"
+            md_bg_color: "#DCFCE7"
+            theme_line_color: "Custom"
+            line_color: "#16A34A"
+            line_width: 1.0
+            padding: "10dp"
+            theme_elevation_level: "Custom"
+            elevation_level: 0
+
+            MDLabel:
+                text: root.texto_resposta_correta
+                font_style: "Body"
+                role: "small"
+                theme_text_color: "Custom"
+                text_color: "#14532D"
+                bold: True
+                adaptive_height: True
+
+        MDLabel:
+            text: root.comentario
+            font_style: "Body"
+            role: "small"
+            theme_text_color: "Custom"
+            text_color: "#334155"
+            adaptive_height: True
+
+        MDCard:
+            size_hint_y: None
+            height: "38dp"
+            radius: [10,]
+            theme_bg_color: "Custom"
+            md_bg_color: "#FEE2E2"
+            theme_line_color: "Custom"
+            line_color: "#DC2626"
+            line_width: 1.0
+            theme_elevation_level: "Custom"
+            elevation_level: 0
+            ripple_behavior: True
+            on_release: if root.questao_id: app.remover_questao_acertada(root.questao_id)
+
+            MDLabel:
+                text: "Devolver ao Tema"
+                halign: "center"
+                valign: "center"
+                font_style: "Label"
+                role: "medium"
+                theme_text_color: "Custom"
+                text_color: "#991B1B"
+                bold: True

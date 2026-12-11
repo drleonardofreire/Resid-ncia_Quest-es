@@ -12,3 +12,5 @@ bin/
 # Dados pessoais e variáveis de ambiente locais
 .env
 desempenho.json
+*.db
+*.db-journal
